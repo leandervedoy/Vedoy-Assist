@@ -1,0 +1,2 @@
+import type { Config } from "tailwindcss";
+export default { darkMode: "class", content: ["./app/**/*.{ts,tsx}","./components/**/*.{ts,tsx}"], theme: { extend: { colors: { pine: "#234b36", leaf: "#74a776", mist: "#edf5eb", cream: "#fbfaf5", ink: "#18231c" }, fontFamily: { sans: ["Manrope","Arial","sans-serif"] }, boxShadow: { soft: "0 18px 55px rgba(35,75,54,.12)" } } }, plugins: [] } satisfies Config;

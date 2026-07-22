@@ -1,0 +1,76 @@
+# Vedøy Assist
+
+En komplett fullstack-start for trygg teknologihjelp på norsk og engelsk. Appen bruker Next.js, TypeScript, Tailwind CSS og OpenAI Responses API.
+
+## Det viktigste først
+
+En web-app har to hoveddeler:
+
+- **Frontend** er det folk ser og bruker: chatten, knappene, designet, mikrofonen og bildeopplasting.
+- **Backend** er den skjulte serverdelen. Den validerer meldingen, beskytter API-nøkkelen, begrenser misbruk og snakker med OpenAI.
+
+Nøkkelen ligger aldri i nettleseren. Chatten sender meldingen til `/api/chat`; serveren sender den videre til OpenAI og strømmer svaret tilbake ord for ord.
+
+## Kom i gang på Windows
+
+1. Installer Node.js 20 eller nyere.
+2. Åpne PowerShell i denne mappen.
+3. Installer pakkene:
+
+   ```powershell
+   npm.cmd install
+   ```
+
+4. Kopier `.env.example` til `.env.local`.
+5. Legg inn din OpenAI API-nøkkel i `.env.local`. Del aldri nøkkelen i chat, skjermbilder eller Git.
+6. Start appen:
+
+   ```powershell
+   npm.cmd run dev
+   ```
+
+7. Åpne `http://localhost:3000`.
+
+Uten API-nøkkel kan du fremdeles se og teste designet, men AI-chatten svarer at tjenesten ikke er konfigurert.
+
+## Hvor finner jeg hva?
+
+- `app/page.tsx`: forsiden.
+- `components/AssistApp.tsx`: chat, tale, høytlesing, bilder og lokale samtaler.
+- `app/api/chat/route.ts`: sikker serverrute og strømming fra OpenAI.
+- `lib/chat.ts`: validering, sikkerhetsinstruks og enkel rate limiting.
+- `app/globals.css`: design, farger og responsiv layout.
+- `app/privacy`, `app/terms`, `app/contact`, `app/booking`: støttesider.
+- `public`: Vedøy-logoer og bilder.
+- `tests`: automatiske tester.
+
+## Viktige funksjonsgrenser
+
+- Historikk lagres bare i den aktuelle nettleseren med `localStorage`. Den synkroniseres ikke mellom enheter.
+- Rate limiting er minnebasert og passer én server. I produksjon med flere servere bør du bruke Redis, Upstash eller tilsvarende.
+- Booking-skjemaet er en trygg demo og sender ikke persondata. Koble det til ditt valgte bookingsystem før lansering.
+- Tale-til-tekst bruker nettleserens innebygde støtte og virker derfor ikke likt i alle nettlesere.
+- Opplastede bilder sendes sammen med siste spørsmål for bildeanalyse. Maksgrensen i brukergrensesnittet er 4 MB.
+- Admin er gjort klar arkitekturmessig gjennom separate serverruter og valideringslag, men innlogging og database er ikke aktivert uten en valgt leverandør.
+
+## Test og produksjonsbygg
+
+```powershell
+npm.cmd test
+npm.cmd run build
+npm.cmd start
+```
+
+Health check finnes på `/api/health`.
+
+## Før offentlig lansering
+
+Fyll inn korrekt telefonnummer, foretaksinformasjon, priser, databehandleroversikt og endelige vilkår. Velg database, ekstern rate limiter og bookingsystem. Konfigurer hemmeligheter hos hosten, aldri i kildekoden. Gjennomfør også en personvern- og sikkerhetsgjennomgang.
+
+## Endre designet
+
+Fargene ligger øverst i `app/globals.css` og i `tailwind.config.ts`. De faktiske Vedøy-logoene ligger i `public/vedoy-logo-dark.png` og `public/vedoy-logo-light.png`. Behold begge for lys og mørk visning.
+
+## OpenAI-modell
+
+Standardmodellen leses fra `OPENAI_MODEL`. Prosjektet bruker `gpt-5.6-sol` som nåværende kvalitetsstandard, men du kan bytte modell uten å endre kode. Test alltid svar, kostnad og ventetid før lansering.
