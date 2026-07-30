@@ -11,6 +11,7 @@ export function CoursePlayer({ course }: { course: ReadyCourse }) {
   const storageKey = `vedoy-course-${course.slug}`;
   const [active, setActive] = useState(0);
   const [completed, setCompleted] = useState<number[]>([]);
+  const [labComplete, setLabComplete] = useState(false);
   const lesson = course.lessons[active];
   const progress = Math.round((completed.length / course.lessons.length) * 100);
 
@@ -26,7 +27,17 @@ export function CoursePlayer({ course }: { course: ReadyCourse }) {
 
   function selectLesson(index: number) {
     setActive(index);
+    setLabComplete(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function completeAndContinue() {
+    if (!completed.includes(active)) {
+      const next = [...completed, active];
+      setCompleted(next);
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    }
+    if (active < course.lessons.length - 1) selectLesson(active + 1);
   }
 
   return (
@@ -59,9 +70,16 @@ export function CoursePlayer({ course }: { course: ReadyCourse }) {
           <div className="lesson-kicker">Leksjon {active + 1} av {course.lessons.length}</div>
           <h2>{lesson.title}</h2>
           <p className="lesson-intro">{lesson.intro}</p>
-          {course.slug === "trygg-pc-start" && active === 0 && <FakePCSimulator />}
+          {course.slug === "trygg-pc-start" && active === 0 && <>
+            <div className="course-part-label"><span>Del 1</span><strong>Trygg øvelse på den virtuelle PC-en</strong></div>
+            <FakePCSimulator onComplete={() => setLabComplete(true)} />
+            {labComplete && <button className="continue-course-part" onClick={() => document.getElementById("lesson-practice")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+              Fortsett til del 2 <ArrowRight size={17} />
+            </button>}
+          </>}
           {course.slug === "iphone-grunnkurs" && active === 0 && <MobileSimulator platform="iphone" />}
           {course.slug === "android-grunnkurs" && active === 0 && <MobileSimulator platform="android" />}
+          <div className="course-part-label" id="lesson-practice"><span>{course.slug === "trygg-pc-start" && active === 0 ? "Del 2" : "Øv selv"}</span><strong>Prøv dette i rolig tempo</strong></div>
           <div className="lesson-steps">
             {lesson.steps.map((step, index) => <div key={step}><span>{index + 1}</span><p>{step}</p></div>)}
           </div>
@@ -71,7 +89,9 @@ export function CoursePlayer({ course }: { course: ReadyCourse }) {
           </button>
           <div className="lesson-navigation">
             <button onClick={() => selectLesson(active - 1)} disabled={active === 0}><ArrowLeft size={17} /> Forrige</button>
-            {active < course.lessons.length - 1 ? <button className="next" onClick={() => selectLesson(active + 1)}>Neste leksjon <ArrowRight size={17} /></button> : <Link className="next" href="/courses">Fullfør kurset <Check size={17} /></Link>}
+            {active < course.lessons.length - 1
+              ? <button className="next" onClick={completeAndContinue}>Fullfør og gå til neste <ArrowRight size={17} /></button>
+              : <Link className="next" href="/courses" onClick={() => { if (!completed.includes(active)) toggleComplete(active); }}>Fullfør kurset <Check size={17} /></Link>}
           </div>
         </article>
       </div>

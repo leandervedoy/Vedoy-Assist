@@ -1,7 +1,7 @@
 "use client";
 
 import { Calculator, Check, Folder, Globe2, Image as ImageIcon, Monitor, Power, RotateCcw, Search, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type WindowName = "files" | "browser" | "calculator" | null;
 
@@ -12,18 +12,23 @@ const challenges = [
   { text: "Åpne nettleseren", test: (_start: boolean, window: WindowName) => window === "browser" },
 ];
 
-export function FakePCSimulator() {
+export function FakePCSimulator({ onComplete }: { onComplete?: () => void }) {
   const [startOpen, setStartOpen] = useState(false);
   const [activeWindow, setActiveWindow] = useState<WindowName>(null);
   const [folder, setFolder] = useState("Hjem");
   const [challenge, setChallenge] = useState(0);
   const [notice, setNotice] = useState("Klikk på Start-knappen nederst til venstre.");
+  const isComplete = challenge === challenges.length;
+
+  useEffect(() => {
+    if (isComplete) onComplete?.();
+  }, [isComplete, onComplete]);
 
   function check(start: boolean, window: WindowName, currentFolder = folder) {
     if (challenges[challenge]?.test(start, window, currentFolder)) {
       const next = challenge + 1;
       setChallenge(next);
-      setNotice(next === challenges.length ? "Flott! Du har fullført hele PC-øvelsen." : `Bra! Neste: ${challenges[next].text}.`);
+      setNotice(next === challenges.length ? "Flott! Du har fullført øvelsesdelen. Kurset fortsetter under den virtuelle PC-en." : `Bra! Neste: ${challenges[next].text}.`);
     }
   }
 
@@ -72,6 +77,7 @@ export function FakePCSimulator() {
         <div className="pc-neck" /><div className="pc-foot" />
       </div>
       <p className="pc-lab-help">Bruk ett klikk på knappene. Skrivebordsikonene åpnes med dobbeltklikk – akkurat som på en vanlig PC.</p>
+      {isComplete && <div className="pc-lab-complete"><Check size={18} /><div><strong>Øvelsesdelen er ferdig</strong><p>Du er ikke ferdig med kurset ennå. Fortsett med forklaringen og oppgavene rett under.</p></div></div>}
     </section>
   );
 }

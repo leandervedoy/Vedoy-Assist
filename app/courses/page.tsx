@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Clock3, ExternalLink, GraduationCap, LockKeyhole, LogOut, Play, Plus, Trash2, Upload } from "lucide-react";
+import { BookOpen, Clock3, ExternalLink, GraduationCap, LayoutDashboard, LockKeyhole, LogOut, Play, Plus, Trash2, Upload } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { SiteChrome } from "@/components/SiteChrome";
 
@@ -135,7 +135,7 @@ export default function CoursesPage() {
             </div>
           ) : (
             <div className="admin-panel">
-              <div className="admin-panel-head"><div><span className="admin-status"><span /> Admin aktiv</span><h2>Legg til et nytt kurs</h2><p>Kurset lagres lokalt i denne nettleseren.</p></div><button className="admin-logout" onClick={() => { setIsAdmin(false); setEmail(""); }}><LogOut size={16} /> Logg ut</button></div>
+              <div className="admin-panel-head"><div><span className="admin-status"><span /> Admin aktiv</span><h2>Legg til et nytt kurs</h2><p>Kurset lagres lokalt i denne nettleseren.</p></div><div className="admin-panel-actions"><Link className="course-setup-link" href="/courses/setup"><LayoutDashboard size={16} /> Åpne Kursoppsett</Link><button className="admin-logout" onClick={() => { setIsAdmin(false); setEmail(""); }}><LogOut size={16} /> Logg ut</button></div></div>
               <form className="course-form" onSubmit={addCourse}>
                 <label>Kurstitel<input name="title" required placeholder="For eksempel: Lær iPhone på 30 minutter" /></label>
                 <label className="form-wide">Kort beskrivelse<textarea name="description" required rows={3} placeholder="Hva lærer deltakeren?" /></label>
