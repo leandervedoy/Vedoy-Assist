@@ -7,11 +7,17 @@ export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const rate = checkRateLimit(ip);
   if (!rate.ok) return Response.json({ error: "For mange meldinger. Vent litt og prøv igjen." }, { status: 429, headers: { "Retry-After": "60" } });
-  if (!process.env.OPENAI_API_KEY) return Response.json({ error: "AI-tjenesten er ikke konfigurert ennå." }, { status: 503 });
 
   let parsed;
   try { parsed = chatSchema.parse(await request.json()); }
   catch { return Response.json({ error: "Meldingen eller bildet er ugyldig." }, { status: 400 }); }
+  if (!process.env.OPENAI_API_KEY) {
+    return Response.json({
+      error: parsed.locale === "nb"
+        ? "AI-tjenesten er ikke konfigurert ennå."
+        : "The AI service has not been configured yet.",
+    }, { status: 503 });
+  }
 
   const latest = parsed.messages[parsed.messages.length - 1];
   const input: OpenAI.Responses.ResponseInput = parsed.messages.slice(0, -1).map((m) => ({ role: m.role, content: m.content }));
