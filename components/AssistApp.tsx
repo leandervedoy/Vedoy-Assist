@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { CreditBadge } from "@/components/CreditBadge";
 import {
   ArrowDown, Bot, Check, ChevronRight, ImagePlus, Laptop, Lightbulb,
   Mic, MonitorSmartphone, Printer, RefreshCw, Send, ShieldCheck,
@@ -248,6 +249,7 @@ export function AssistApp() {
         setMessages([...outgoing, { id: answerId, role: "assistant", content: full }]);
       }
       setImage(null);
+      window.dispatchEvent(new Event("vedi-usage-change"));
     } catch (error) {
       setMessages([...outgoing, { id: answerId, role: "assistant", content: error instanceof Error ? error.message : "Noe gikk galt." }]);
     } finally {
@@ -312,6 +314,7 @@ export function AssistApp() {
             <div className="assistant-avatar"><Bot size={23} /></div>
             <div><b>Vedøy Assist</b><p><span className="status" /> {t.ready}</p></div>
             <div className="chat-actions">
+              <CreditBadge />
               <button className="reset-button" onClick={resetChat} aria-label={t.reset} title={t.reset}><RefreshCw size={16} /></button>
               <div className="language-switch" aria-label={t.language}>
                 <button onClick={() => chooseLanguage("nb")} aria-pressed={locale === "nb"}>NB</button>

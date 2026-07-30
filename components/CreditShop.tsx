@@ -1,17 +1,21 @@
 "use client";
 
+import { Check, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 
-const offers = [
-  ["credits40", "40 poeng", "49 kr", "For små behov"],
-  ["credits120", "120 poeng", "119 kr", "Mest verdi"],
-  ["credits300", "300 poeng", "249 kr", "Best pris per svar"],
-  ["monthly", "Vedi Pluss", "99 kr/mnd", "150 poeng hver måned"],
-  ["pro", "Vedi Pro", "199 kr/mnd", "400 poeng hver måned"],
+const packages = [
+  { id: "credits40", title: "40 poeng", price: "49 kr", detail: "1,23 kr per svar", note: "For litt ekstra hjelp", featured: false },
+  { id: "credits120", title: "120 poeng", price: "119 kr", detail: "0,99 kr per svar", note: "Mest populær", featured: true },
+  { id: "credits300", title: "300 poeng", price: "249 kr", detail: "0,83 kr per svar", note: "Lavest pris per svar", featured: false },
 ] as const;
+const subscriptions = [
+  { id: "monthly", title: "Vedi Pluss", price: "99 kr", suffix: "/ måned", credits: "150 poeng hver måned", benefits: ["For jevnlig teknologihjelp", "Poeng fylles på automatisk", "Avslutt når du vil"], featured: true },
+  { id: "pro", title: "Vedi Pro", price: "199 kr", suffix: "/ måned", credits: "400 poeng hver måned", benefits: ["For familier og storbrukere", "Best abonnementsverdi", "Avslutt når du vil"], featured: false },
+] as const;
+type OfferId = typeof packages[number]["id"] | typeof subscriptions[number]["id"];
 
 export function CreditShop() {
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<OfferId | null>(null);
   const [notice, setNotice] = useState("");
   const [visitorId, setVisitorId] = useState("");
   const [balance, setBalance] = useState<{ freeRemaining: number; credits: number; persistent: boolean } | null>(null);
@@ -19,12 +23,13 @@ export function CreditShop() {
     const key = "vedi-visitor-id";
     const saved = localStorage.getItem(key) || crypto.randomUUID();
     localStorage.setItem(key, saved); setVisitorId(saved);
-    fetch(`/api/billing/status?visitorId=${saved}`).then(response => response.ok ? response.json() : null).then(setBalance).catch(() => setBalance(null));
+    const load = () => fetch(`/api/billing/status?visitorId=${saved}`).then(response => response.ok ? response.json() : null).then(setBalance).catch(() => setBalance(null));
+    load();
     const params = new URLSearchParams(location.search);
-    if (params.get("success")) setNotice("Takk! Poengene blir lagt til når betalingen er bekreftet.");
-    if (params.get("cancelled")) setNotice("Betalingen ble avbrutt. Ingen betaling er gjennomført.");
+    if (params.get("success")) { setNotice("Takk! Betalingen er mottatt. Poengene oppdateres straks."); window.setTimeout(load, 1800); }
+    if (params.get("cancelled")) setNotice("Betalingen ble avbrutt. Ingenting er belastet.");
   }, []);
-  async function buy(offer: typeof offers[number][0]) {
+  async function buy(offer: OfferId) {
     if (!visitorId) return; setBusy(offer); setNotice("");
     try {
       const response = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer, visitorId }) });
@@ -33,5 +38,16 @@ export function CreditShop() {
       location.assign(data.url);
     } catch (error) { setNotice(error instanceof Error ? error.message : "Noe gikk galt."); setBusy(null); }
   }
-  return <section className="credit-shop"><p className="eyebrow">Vedi-poeng</p><h1>10 gratis spørsmål hver dag</h1><p>Fortsett med poeng, eller velg et abonnement. Større pakker gir lavere pris per svar.</p>{balance && <div className="credit-balance"><b>{balance.credits} Vedi-poeng</b><span>{balance.freeRemaining} gratis spørsmål igjen i dag</span>{!balance.persistent && <small>Koble Supabase for at kjøpte poeng skal lagres permanent.</small>}</div>}{notice && <p className="credit-notice">{notice}</p>}<div className="credit-grid">{offers.map(([id, title, price, detail]) => <article key={id} className={id === "credits120" ? "recommended" : ""}><h2>{title}</h2><strong>{price}</strong><p>{detail}</p><button onClick={() => buy(id)} disabled={Boolean(busy)}>{busy === id ? "Åpner betaling …" : "Velg"}</button></article>)}</div><small>Betaling håndteres av Stripe. Poeng gjelder for Vedi-svar og refunderes ikke etter bruk. Abonnement kan avsluttes før neste fornyelse.</small></section>;
+  return <section className="credit-shop">
+    <span className="eyebrow"><Sparkles size={15} /> Vedi-poeng</span>
+    <h1>Mer hjelp, når du trenger det.</h1>
+    <p>Du får 10 gratis spørsmål hver dag. Kjøp en poengpakke uten binding, eller spar mer med et abonnement.</p>
+    {balance && <div className="credit-balance"><b>{balance.credits} Vedi-poeng</b><span>{balance.freeRemaining} av 10 gratis spørsmål igjen i dag</span>{!balance.persistent && <small>Supabase må kobles til før kjøpte poeng kan lagres permanent.</small>}</div>}
+    {notice && <p className="credit-notice">{notice}</p>}
+
+    <div className="pricing-section"><div className="pricing-heading"><h2>Poengpakker</h2><p>Betal én gang. Ingen binding.</p></div><div className="package-grid">{packages.map(item => <article key={item.id} className={item.featured ? "featured" : ""}>{item.featured && <span className="pricing-tag">Mest valgt</span>}<small>{item.note}</small><h3>{item.title}</h3><strong>{item.price}</strong><p>{item.detail}</p><button onClick={() => buy(item.id)} disabled={Boolean(busy)}>{busy === item.id ? "Åpner …" : "Kjøp poeng"}</button></article>)}</div></div>
+
+    <div className="pricing-section subscription-section"><div className="pricing-heading"><h2>Abonnement</h2><p>For deg som bruker Vedi ofte.</p></div><div className="subscription-grid">{subscriptions.map(item => <article key={item.id} className={item.featured ? "featured" : ""}>{item.featured && <span className="pricing-tag">Anbefalt</span>}<h3>{item.title}</h3><div className="subscription-price"><strong>{item.price}</strong><small>{item.suffix}</small></div><p>{item.credits}</p><ul>{item.benefits.map(benefit => <li key={benefit}><Check size={15} /> {benefit}</li>)}</ul><button onClick={() => buy(item.id)} disabled={Boolean(busy)}>{busy === item.id ? "Åpner …" : "Velg abonnement"}</button></article>)}</div></div>
+    <small className="pricing-fineprint">Sikker betaling med Stripe. Priser vises i NOK. Abonnement fornyes månedlig og kan avsluttes før neste fornyelse.</small>
+  </section>;
 }
