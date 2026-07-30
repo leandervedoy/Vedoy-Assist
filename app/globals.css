@@ -62,6 +62,17 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 .bubble{max-width:84%;padding:13px 16px;border-radius:19px;white-space:pre-wrap;line-height:1.55;animation:bubble-in .28s ease both}
 .bubble.assistant{background:var(--soft);border-bottom-left-radius:6px}
 .bubble.user{align-self:flex-end;background:var(--primary-dark);color:#fff;border-bottom-right-radius:6px}
+.message-content{white-space:normal}
+.message-content p{margin:0}
+.message-content p+p,.message-content p+ul,.message-content p+ol,.message-content ul+p,.message-content ol+p{margin-top:.72em}
+.message-content ul,.message-content ol{margin:.7em 0 0;padding-left:1.35em}
+.message-content li+li{margin-top:.35em}
+.message-content strong{font-weight:800;color:var(--ink)}
+.message-content u{text-decoration-thickness:2px;text-decoration-color:var(--primary);text-underline-offset:3px}
+.message-content em{font-style:italic}
+.message-content code{padding:.12em .38em;border:1px solid var(--line);border-radius:6px;background:var(--card);font:600 .9em/1.4 ui-monospace,SFMono-Regular,Consolas,monospace}
+.message-content .message-heading{display:block;margin:.2em 0 .55em;font-size:1.06em}
+.message-content blockquote{margin:.7em 0 0;padding:.55em .75em;border-left:3px solid var(--primary);background:color-mix(in srgb,var(--card) 65%,transparent);border-radius:0 8px 8px 0}
 .typing{display:flex;align-items:center;gap:5px;min-height:23px}
 .typing i{width:6px;height:6px;border-radius:50%;background:var(--primary);animation:typing 1s ease-in-out infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}

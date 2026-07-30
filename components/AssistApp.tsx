@@ -6,7 +6,7 @@ import {
   Mic, MonitorSmartphone, Printer, RefreshCw, Send, ShieldCheck,
   Smartphone, Speaker, Star, ThumbsDown, ThumbsUp, Tv, Wifi, X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 
 type Message = { id: string; role: "user" | "assistant"; content: string };
 
@@ -80,6 +80,62 @@ const copy = {
 };
 
 const icons = [Smartphone, Wifi, ShieldCheck, Tv, Printer, Laptop];
+
+function inlineFormat(text: string): ReactNode[] {
+  const tokens = text.split(/(\*\*[^*]+\*\*|__[^_]+__|\+\+[^+]+\+\+|`[^`]+`|\*[^*]+\*|_[^_]+_)/g);
+  return tokens.filter(Boolean).map((token, index) => {
+    if (token.startsWith("**") && token.endsWith("**")) return <strong key={index}>{token.slice(2, -2)}</strong>;
+    if ((token.startsWith("__") && token.endsWith("__")) || (token.startsWith("++") && token.endsWith("++"))) {
+      return <u key={index}>{token.slice(2, -2)}</u>;
+    }
+    if (token.startsWith("`") && token.endsWith("`")) return <code key={index}>{token.slice(1, -1)}</code>;
+    if ((token.startsWith("*") && token.endsWith("*")) || (token.startsWith("_") && token.endsWith("_"))) {
+      return <em key={index}>{token.slice(1, -1)}</em>;
+    }
+    return <Fragment key={index}>{token}</Fragment>;
+  });
+}
+
+function FormattedMessage({ text }: { text: string }) {
+  const lines = text.split("\n");
+  const blocks: ReactNode[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim()) {
+      index += 1;
+      continue;
+    }
+    if (/^[-*]\s+/.test(line)) {
+      const items: string[] = [];
+      while (index < lines.length && /^[-*]\s+/.test(lines[index])) items.push(lines[index++].replace(/^[-*]\s+/, ""));
+      blocks.push(<ul key={`ul-${index}`}>{items.map((item, itemIndex) => <li key={itemIndex}>{inlineFormat(item)}</li>)}</ul>);
+      continue;
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      const items: string[] = [];
+      while (index < lines.length && /^\d+\.\s+/.test(lines[index])) items.push(lines[index++].replace(/^\d+\.\s+/, ""));
+      blocks.push(<ol key={`ol-${index}`}>{items.map((item, itemIndex) => <li key={itemIndex}>{inlineFormat(item)}</li>)}</ol>);
+      continue;
+    }
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    if (heading) {
+      blocks.push(<strong className="message-heading" key={`heading-${index}`}>{inlineFormat(heading[2])}</strong>);
+      index += 1;
+      continue;
+    }
+    if (/^>\s+/.test(line)) {
+      blocks.push(<blockquote key={`quote-${index}`}>{inlineFormat(line.replace(/^>\s+/, ""))}</blockquote>);
+      index += 1;
+      continue;
+    }
+    blocks.push(<p key={`p-${index}`}>{inlineFormat(line)}</p>);
+    index += 1;
+  }
+
+  return <div className="message-content">{blocks}</div>;
+}
 
 export function AssistApp() {
   const [locale, setLocale] = useState<"nb" | "en">("nb");
@@ -245,7 +301,9 @@ export function AssistApp() {
           <div className="messages" aria-live="polite">
             {messages.map((message, index) => (
               <div key={message.id} className={`bubble ${message.role}`}>
-                {message.content || <span className="typing"><i /><i /><i /><span className="sr-only">{t.thinking}</span></span>}
+                {message.content
+                  ? message.role === "assistant" ? <FormattedMessage text={message.content} /> : message.content
+                  : <span className="typing"><i /><i /><i /><span className="sr-only">{t.thinking}</span></span>}
                 {message.role === "assistant" && message.content && (
                   <div className="feedback">
                     <button onClick={() => speak(message.content)} aria-label={t.read}><Speaker size={13} /></button>
