@@ -74,3 +74,7 @@ Fargene ligger øverst i `app/globals.css` og i `tailwind.config.ts`. De faktisk
 ## OpenAI-modell
 
 Standardmodellen leses fra `OPENAI_MODEL`. Prosjektet bruker `gpt-5.6-sol` som nåværende kvalitetsstandard, men du kan bytte modell uten å endre kode. Test alltid svar, kostnad og ventetid før lansering.
+
+## Vedøy Academy og SQL
+
+Kursoppsett støtter synlighet for **Alle**, **Privat** og **Grupper**. Den utvidbare PostgreSQL-modellen ligger i `sql/001_vedoy_academy.sql`; se [SQL_SETUP.md](SQL_SETUP.md) for Supabase/Vercel-oppsett. `DATABASE_URL` og `ADMIN_API_TOKEN` må være server-hemmeligheter i Vercel.

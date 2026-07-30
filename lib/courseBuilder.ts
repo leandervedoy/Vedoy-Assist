@@ -18,6 +18,8 @@ export type CourseDraft = {
   description: string;
   level: string;
   status: "draft" | "published";
+  visibility: "all" | "private" | "groups";
+  groupNames: string[];
   cover?: string;
   updatedAt: string;
   modules: BuilderModule[];
@@ -40,6 +42,8 @@ export function newCourseDraft(): CourseDraft {
     description: "Skriv en kort beskrivelse av hva deltakeren skal lære.",
     level: "Nybegynner",
     status: "draft",
+    visibility: "all",
+    groupNames: [],
     updatedAt: new Date().toISOString(),
     modules: [newModule("Kom i gang")],
   };

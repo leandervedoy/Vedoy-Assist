@@ -9,6 +9,8 @@ describe("course builder data", () => {
       description: "Grunnkurs",
       level: "Nybegynner",
       status: "draft",
+      visibility: "groups",
+      groupNames: ["Support"],
       updatedAt: "2026-07-30T00:00:00.000Z",
       modules: [{ id: "module-1", title: "Start", lessons: [] }],
     })).toBe(true);

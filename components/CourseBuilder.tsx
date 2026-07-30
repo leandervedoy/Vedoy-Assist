@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {
   ArrowLeft, BookOpen, Check, ChevronDown, ChevronUp, Download, Eye, FilePlus2,
-  GripVertical, ImagePlus, Layers3, LockKeyhole, LogOut, Plus, Save, Trash2, Upload,
+  GripVertical, ImagePlus, Layers3, LockKeyhole, LogOut, Plus, Save, Trash2, Upload, X,
 } from "lucide-react";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -15,7 +15,11 @@ const ADMIN_EMAIL = "leander@vedoy.store";
 function loadDrafts() {
   try {
     const value = JSON.parse(localStorage.getItem(COURSE_DRAFTS_KEY) || "[]");
-    return Array.isArray(value) ? value.filter(isCourseDraft) : [];
+    return Array.isArray(value) ? value.filter(isCourseDraft).map(draft => ({
+      ...draft,
+      visibility: draft.visibility || "all",
+      groupNames: Array.isArray(draft.groupNames) ? draft.groupNames : [],
+    })) : [];
   } catch {
     return [];
   }
@@ -30,6 +34,7 @@ export function CourseBuilder() {
   const [selected, setSelected] = useState<{ moduleId: string; lessonId: string } | null>(null);
   const [draggedModule, setDraggedModule] = useState<string | null>(null);
   const [draggedLesson, setDraggedLesson] = useState<{ moduleId: string; lessonId: string } | null>(null);
+  const [groupName, setGroupName] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
   const coverRef = useRef<HTMLInputElement>(null);
 
@@ -173,6 +178,13 @@ export function CourseBuilder() {
     URL.revokeObjectURL(url);
   }
 
+  function addGroup() {
+    const name = groupName.trim();
+    if (!name || (draft.groupNames || []).some(group => group.toLowerCase() === name.toLowerCase())) return;
+    setDraft(current => ({ ...current, groupNames: [...(current.groupNames || []), name], visibility: "groups" }));
+    setGroupName("");
+  }
+
   if (!authorized) {
     return <main id="main" className="builder-login-page"><section className="builder-login">
       <div className="admin-icon"><LockKeyhole size={25} /></div>
@@ -207,6 +219,16 @@ export function CourseBuilder() {
       <label className="builder-cover"><input ref={coverRef} hidden type="file" accept="image/*" onChange={event => uploadCover(event.target.files?.[0])} /><button onClick={() => coverRef.current?.click()}>{draft.cover ? <img src={draft.cover} alt="" /> : <><ImagePlus size={22} /> Forsidebilde</>}</button></label>
     </section>
 
+    <section className="builder-visibility" aria-labelledby="visibility-title">
+      <div><span className="eyebrow">Tilgang</span><h2 id="visibility-title">Hvem kan se dette kurset?</h2><p>Velg synlighet før kurset publiseres. Gruppevalg blir lagret i kursmodellen og klargjort for SQL-databasen.</p></div>
+      <div className="visibility-options">
+        <label className={draft.visibility === "all" ? "active" : ""}><input type="radio" name="visibility" checked={draft.visibility === "all"} onChange={() => setDraft({ ...draft, visibility: "all" })} /><span><strong>Alle</strong><small>Synlig i kursbiblioteket for alle brukere.</small></span></label>
+        <label className={draft.visibility === "private" ? "active" : ""}><input type="radio" name="visibility" checked={draft.visibility === "private"} onChange={() => setDraft({ ...draft, visibility: "private" })} /><span><strong>Privat</strong><small>Kun synlig for personer som blir tildelt kurset.</small></span></label>
+        <label className={draft.visibility === "groups" ? "active" : ""}><input type="radio" name="visibility" checked={draft.visibility === "groups"} onChange={() => setDraft({ ...draft, visibility: "groups" })} /><span><strong>Legg til gruppe</strong><small>Del med valgte team, avdelinger eller kunder.</small></span></label>
+      </div>
+      {draft.visibility === "groups" && <div className="group-picker"><div><input value={groupName} onChange={event => setGroupName(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addGroup(); } }} placeholder="For eksempel: Haugesund-kontoret" /><button onClick={addGroup}><Plus size={16} /> Legg til gruppe</button></div><ul>{(draft.groupNames || []).map(group => <li key={group}><Check size={14} /> {group}<button aria-label={`Fjern ${group}`} onClick={() => setDraft(current => ({ ...current, groupNames: (current.groupNames || []).filter(item => item !== group) }))}><X size={14} /></button></li>)}</ul></div>}
+    </section>
+
     <div className="builder-workspace">
       <aside className="builder-outline">
         <div className="builder-panel-title"><div><Layers3 size={18} /><strong>Kursinnhold</strong></div><button onClick={addModule}><Plus size={15} /> Modul</button></div>
@@ -238,7 +260,7 @@ export function CourseBuilder() {
       <aside className="builder-preview">
         <div className="builder-panel-title"><div><Eye size={18} /><strong>Forhåndsvisning</strong></div></div>
         {draft.cover && <img className="builder-preview-cover" src={draft.cover} alt="" />}
-        <span>{draft.level}</span><h2>{draft.title}</h2><p>{draft.description}</p>
+        <span>{draft.level} · {draft.visibility === "all" ? "Alle" : draft.visibility === "private" ? "Privat" : `${(draft.groupNames || []).length} grupper`}</span><h2>{draft.title}</h2><p>{draft.description}</p>
         <div className="builder-preview-progress"><i /><span>0% fullført</span></div>
         {draft.modules.map((module, index) => <details key={module.id} open={index === 0}><summary>{module.title}<ChevronDown size={15} /></summary>{module.lessons.map(lesson => <div key={lesson.id}><BookOpen size={14} /><span>{lesson.title}</span><small>{lesson.duration}</small></div>)}</details>)}
         <button className="builder-publish" onClick={() => persist({ ...draft, status: draft.status === "published" ? "draft" : "published" }, false)}>
