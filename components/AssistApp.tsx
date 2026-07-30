@@ -23,6 +23,25 @@ const copy = {
     book: "Bestill personlig IT-hjelp",
     human: "Trenger du et menneske?",
     humanText: "Vedøy kan hjelpe på telefon, digitalt eller hjemme hos deg.",
+    eyebrow: "Enkel, trygg og steg for steg",
+    title: <>Smart teknologihjelp, <em>gjort enkelt.</em></>,
+    lead: "AI-hjelp for PC, mobil, TV, Wi-Fi og mer – forklart rolig på ditt språk.",
+    try: "Prøv Vedøy Assist",
+    trust: ["Ingen registrering", "Personvernvennlig", "Norsk og engelsk"],
+    ready: "Klar til å hjelpe",
+    safe: "Del aldri passord, BankID-koder eller kortinformasjon.",
+    quick: "Kom raskt i gang",
+    smarter: <>Smartere hver dag.<br />Til din hjelp.</>,
+    reset: "Start ny samtale", language: "Velg språk", read: "Les svaret høyt",
+    attach: "Legg ved skjermbilde", dictate: "Dikter melding", remove: "Fjern bilde", more: "Se mer",
+    journeyKicker: "Slik fungerer det", journeyTitle: "Hjelp uten teknisk stress",
+    journeyText: "Du beskriver problemet. Vedøy Assist gir ett tydelig steg, lytter til resultatet og tilpasser neste råd.",
+    steps: [
+      ["Fortell hva som skjer", "Skriv, snakk eller last opp et skjermbilde."],
+      ["Prøv ett trygt steg", "Korte forklaringer uten vanskelige ord."],
+      ["Få mer hjelp ved behov", "Bestill en person når AI ikke er nok."],
+    ],
+    personal: "Personlig hjelp", journeyAlt: "Vedøy Assist viser hvordan hjelpen fungerer",
     questions: ["Telefonen min er treg", "Wi-Fi virker ikke", "Er denne meldingen svindel?", "TV-en vil ikke strømme", "Skriveren er frakoblet", "Jeg har glemt et passord"],
   },
   en: {
@@ -37,6 +56,25 @@ const copy = {
     book: "Book personal IT help",
     human: "Need a real person?",
     humanText: "Vedøy can help by phone, online or at your home.",
+    eyebrow: "Simple, safe and step by step",
+    title: <>Smart technology help, <em>made simple.</em></>,
+    lead: "AI help for PC, mobile, TV, Wi-Fi and more – calmly explained in your language.",
+    try: "Try Vedøy Assist",
+    trust: ["No registration", "Privacy friendly", "Norwegian and English"],
+    ready: "Ready to help",
+    safe: "Never share passwords, BankID codes or card information.",
+    quick: "Get started quickly",
+    smarter: <>Smarter every day.<br />Here to help you.</>,
+    reset: "Start a new conversation", language: "Choose language", read: "Read the answer aloud",
+    attach: "Attach screenshot", dictate: "Dictate message", remove: "Remove image", more: "See more",
+    journeyKicker: "How it works", journeyTitle: "Help without technical stress",
+    journeyText: "Describe the problem. Vedøy Assist gives you one clear step, listens to the result and adapts the next suggestion.",
+    steps: [
+      ["Tell us what is happening", "Write, speak or upload a screenshot."],
+      ["Try one safe step", "Short explanations without difficult words."],
+      ["Get more help if needed", "Book a person when AI is not enough."],
+    ],
+    personal: "Personal help", journeyAlt: "Vedøy Assist explains how the help works",
     questions: ["My phone is slow", "Wi-Fi is not working", "Is this message a scam?", "My TV will not stream", "The printer is offline", "I forgot a password"],
   },
 };
@@ -56,8 +94,22 @@ export function AssistApp() {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const savedLocale = localStorage.getItem("vedoy-locale") === "en" ? "en" : "nb";
+    setLocale(savedLocale);
+    document.documentElement.lang = savedLocale === "nb" ? "nb" : "en";
     const saved = localStorage.getItem("vedoy-chat");
-    setMessages(saved ? JSON.parse(saved) : [{ id: "welcome", role: "assistant", content: t.hello }]);
+    setMessages(saved ? JSON.parse(saved) : [{ id: "welcome", role: "assistant", content: copy[savedLocale].hello }]);
+    const syncLanguage = (event: Event) => {
+      const next = (event as CustomEvent<"nb" | "en">).detail;
+      if (next === "nb" || next === "en") {
+        setLocale(next);
+        setMessages((current) => current.length === 1 && current[0].id === "welcome"
+          ? [{ id: "welcome", role: "assistant", content: copy[next].hello }]
+          : current);
+      }
+    };
+    window.addEventListener("vedoy-language-change", syncLanguage);
+    return () => window.removeEventListener("vedoy-language-change", syncLanguage);
   }, []);
 
   useEffect(() => {
@@ -67,6 +119,9 @@ export function AssistApp() {
 
   function chooseLanguage(next: "nb" | "en") {
     setLocale(next);
+    localStorage.setItem("vedoy-locale", next);
+    document.documentElement.lang = next === "nb" ? "nb" : "en";
+    window.dispatchEvent(new CustomEvent("vedoy-language-change", { detail: next }));
     if (messages.length === 1 && messages[0].id === "welcome") {
       setMessages([{ id: "welcome", role: "assistant", content: copy[next].hello }]);
     }
@@ -161,29 +216,27 @@ export function AssistApp() {
     <main id="main">
       <section className="container hero">
         <div className="hero-copy reveal">
-          <span className="eyebrow"><ShieldCheck size={16} /> Enkel, trygg og steg for steg</span>
-          <h1>Smart teknologihjelp, <em>gjort enkelt.</em></h1>
-          <p className="lead">AI-hjelp for PC, mobil, TV, Wi-Fi og mer – forklart rolig på ditt språk.</p>
-          <a className="hero-cta" href="#chat">Prøv Vedøy Assist <ChevronRight size={19} /></a>
+          <span className="eyebrow"><ShieldCheck size={16} /> {t.eyebrow}</span>
+          <h1>{t.title}</h1>
+          <p className="lead">{t.lead}</p>
+          <a className="hero-cta" href="#chat">{t.try} <ChevronRight size={19} /></a>
           <div className="trust">
-            <span><Check size={16} /> Ingen registrering</span>
-            <span><Check size={16} /> Personvernvennlig</span>
-            <span><Check size={16} /> Norsk og engelsk</span>
+            {t.trust.map((item) => <span key={item}><Check size={16} /> {item}</span>)}
           </div>
           <div className="hero-art" aria-hidden="true">
             <span className="robot-halo" />
             <Image src="/vedoy-robot-cutout.png" alt="" width={1254} height={1254} priority />
-            <span className="float-note"><Star size={16} /> Smartere hver dag.<br />Til din hjelp.</span>
+            <span className="float-note"><Star size={16} /> {t.smarter}</span>
           </div>
         </div>
 
         <section className="chat-card reveal reveal-delay" id="chat" aria-label="Vedøy Assist chat">
           <header className="chat-head">
             <div className="assistant-avatar"><Bot size={23} /></div>
-            <div><b>Vedøy Assist</b><p><span className="status" /> Klar til å hjelpe</p></div>
+            <div><b>Vedøy Assist</b><p><span className="status" /> {t.ready}</p></div>
             <div className="chat-actions">
-              <button className="reset-button" onClick={resetChat} aria-label="Start ny samtale" title="Start ny samtale"><RefreshCw size={16} /></button>
-              <div className="language-switch" aria-label="Velg språk">
+              <button className="reset-button" onClick={resetChat} aria-label={t.reset} title={t.reset}><RefreshCw size={16} /></button>
+              <div className="language-switch" aria-label={t.language}>
                 <button onClick={() => chooseLanguage("nb")} aria-pressed={locale === "nb"}>NB</button>
                 <button onClick={() => chooseLanguage("en")} aria-pressed={locale === "en"}>EN</button>
               </div>
@@ -195,7 +248,7 @@ export function AssistApp() {
                 {message.content || <span className="typing"><i /><i /><i /><span className="sr-only">{t.thinking}</span></span>}
                 {message.role === "assistant" && message.content && (
                   <div className="feedback">
-                    <button onClick={() => speak(message.content)} aria-label="Les svaret høyt"><Speaker size={13} /></button>
+                    <button onClick={() => speak(message.content)} aria-label={t.read}><Speaker size={13} /></button>
                     {index > 0 && <>
                       <button><ThumbsUp size={13} /> {t.worked}</button>
                       <button onClick={() => setInput(locale === "nb" ? "Det virket ikke. Hva prøver vi nå?" : "That did not work. What should we try next?")}><ThumbsDown size={13} /> {t.failed}</button>
@@ -207,23 +260,23 @@ export function AssistApp() {
             <div ref={endRef} />
           </div>
           <div className="composer">
-            {image && <div className="preview"><img src={image.dataUrl} alt="Valgt skjermbilde" /><span>{image.name}</span><button className="icon-button" onClick={() => setImage(null)} aria-label="Fjern bilde"><X size={15} /></button></div>}
+            {image && <div className="preview"><img src={image.dataUrl} alt={t.attach} /><span>{image.name}</span><button className="icon-button" onClick={() => setImage(null)} aria-label={t.remove}><X size={15} /></button></div>}
             <div className="inputrow">
               <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => onFile(event.target.files?.[0])} />
-              <button className="square" onClick={() => fileRef.current?.click()} aria-label="Legg ved skjermbilde"><ImagePlus /></button>
-              <button className="square" onClick={dictate} aria-label="Dikter melding" aria-pressed={listening}><Mic className={listening ? "listening" : ""} /></button>
+              <button className="square" onClick={() => fileRef.current?.click()} aria-label={t.attach}><ImagePlus /></button>
+              <button className="square" onClick={dictate} aria-label={t.dictate} aria-pressed={listening}><Mic className={listening ? "listening" : ""} /></button>
               <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} placeholder={t.placeholder} aria-label={t.placeholder} rows={1} />
               <button className="send" onClick={() => send()} disabled={busy || !input.trim()}><Send size={18} /><span>{t.send}</span></button>
             </div>
-            <p className="hint"><ShieldCheck size={13} /> Del aldri passord, BankID-koder eller kortinformasjon.</p>
+            <p className="hint"><ShieldCheck size={13} /> {t.safe}</p>
           </div>
         </section>
       </section>
 
-      <a href="#tema" className="scroll-cue" aria-label="Se mer"><ArrowDown size={18} /></a>
+      <a href="#tema" className="scroll-cue" aria-label={t.more}><ArrowDown size={18} /></a>
 
       <section className="container topics" id="tema">
-        <span className="section-kicker">Kom raskt i gang</span>
+        <span className="section-kicker">{t.quick}</span>
         <h2 className="section-title">{t.topics}</h2>
         <p className="section-copy">{t.topicsSub}</p>
         <div className="topic-grid">
@@ -236,21 +289,19 @@ export function AssistApp() {
 
       <section className="container journey" id="slik-fungerer-det">
         <div className="journey-copy">
-          <span className="section-kicker">Slik fungerer det</span>
-          <h2 className="section-title">Hjelp uten teknisk stress</h2>
-          <p className="section-copy">Du beskriver problemet. Vedøy Assist gir ett tydelig steg, lytter til resultatet og tilpasser neste råd.</p>
+          <span className="section-kicker">{t.journeyKicker}</span>
+          <h2 className="section-title">{t.journeyTitle}</h2>
+          <p className="section-copy">{t.journeyText}</p>
           <div className="steps">
-            <div><span>1</span><p><b>Fortell hva som skjer</b><small>Skriv, snakk eller last opp et skjermbilde.</small></p></div>
-            <div><span>2</span><p><b>Prøv ett trygt steg</b><small>Korte forklaringer uten vanskelige ord.</small></p></div>
-            <div><span>3</span><p><b>Få mer hjelp ved behov</b><small>Bestill en person når AI ikke er nok.</small></p></div>
+            {t.steps.map(([title, detail], index) => <div key={title}><span>{index + 1}</span><p><b>{title}</b><small>{detail}</small></p></div>)}
           </div>
         </div>
-        <div className="journey-visual"><Image src="/how-it-works.png" alt="Vedøy Assist viser hvordan hjelpen fungerer" width={1536} height={1536} /></div>
+        <div className="journey-visual"><Image src="/how-it-works.png" alt={t.journeyAlt} width={1536} height={1536} /></div>
       </section>
 
       <section className="container help-band">
         <div className="human-icon"><MonitorSmartphone size={26} /></div>
-        <div><span className="help-label">Personlig hjelp</span><h2>{t.human}</h2><p>{t.humanText}</p></div>
+        <div><span className="help-label">{t.personal}</span><h2>{t.human}</h2><p>{t.humanText}</p></div>
         <a className="cta" href="https://vedoy.com">{t.book}<ChevronRight size={18} /></a>
       </section>
     </main>
