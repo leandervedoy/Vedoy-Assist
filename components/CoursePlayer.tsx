@@ -14,6 +14,8 @@ export function CoursePlayer({ course }: { course: ReadyCourse }) {
   const [labComplete, setLabComplete] = useState(false);
   const lesson = course.lessons[active];
   const progress = Math.round((completed.length / course.lessons.length) * 100);
+  const isVirtualPcCourse = course.slug === "trygg-pc-start";
+  const canComplete = !isVirtualPcCourse || labComplete || completed.includes(active);
 
   useEffect(() => {
     try { setCompleted(JSON.parse(localStorage.getItem(storageKey) || "[]")); } catch { setCompleted([]); }
@@ -70,28 +72,27 @@ export function CoursePlayer({ course }: { course: ReadyCourse }) {
           <div className="lesson-kicker">Leksjon {active + 1} av {course.lessons.length}</div>
           <h2>{lesson.title}</h2>
           <p className="lesson-intro">{lesson.intro}</p>
-          {course.slug === "trygg-pc-start" && active === 0 && <>
-            <div className="course-part-label"><span>Del 1</span><strong>Trygg øvelse på den virtuelle PC-en</strong></div>
-            <FakePCSimulator onComplete={() => setLabComplete(true)} />
-            {labComplete && <button className="continue-course-part" onClick={() => document.getElementById("lesson-practice")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-              Fortsett til del 2 <ArrowRight size={17} />
-            </button>}
+          {isVirtualPcCourse && <>
+            <div className="course-part-label"><span>Virtuell del {active + 1}</span><strong>Alle oppgavene gjøres på øvelses-PC-en</strong></div>
+            <FakePCSimulator key={`${course.slug}-${active}`} lessonIndex={active} onComplete={() => setLabComplete(true)} />
           </>}
           {course.slug === "iphone-grunnkurs" && active === 0 && <MobileSimulator platform="iphone" />}
           {course.slug === "android-grunnkurs" && active === 0 && <MobileSimulator platform="android" />}
-          <div className="course-part-label" id="lesson-practice"><span>{course.slug === "trygg-pc-start" && active === 0 ? "Del 2" : "Øv selv"}</span><strong>Prøv dette i rolig tempo</strong></div>
-          <div className="lesson-steps">
-            {lesson.steps.map((step, index) => <div key={step}><span>{index + 1}</span><p>{step}</p></div>)}
-          </div>
+          {!isVirtualPcCourse && <>
+            <div className="course-part-label" id="lesson-practice"><span>Øv selv</span><strong>Prøv dette i rolig tempo</strong></div>
+            <div className="lesson-steps">
+              {lesson.steps.map((step, index) => <div key={step}><span>{index + 1}</span><p>{step}</p></div>)}
+            </div>
+          </>}
           <aside className="lesson-tip"><span>Vedøy-tips</span><p>{lesson.tip}</p></aside>
-          <button className={completed.includes(active) ? "complete-lesson completed" : "complete-lesson"} onClick={() => toggleComplete(active)}>
-            <CheckCircle2 size={19} /> {completed.includes(active) ? "Leksjonen er fullført" : "Marker leksjonen som fullført"}
+          <button disabled={!canComplete} className={completed.includes(active) ? "complete-lesson completed" : "complete-lesson"} onClick={() => toggleComplete(active)}>
+            <CheckCircle2 size={19} /> {completed.includes(active) ? "Leksjonen er fullført" : canComplete ? "Marker leksjonen som fullført" : "Fullfør oppgavene på den virtuelle PC-en"}
           </button>
           <div className="lesson-navigation">
             <button onClick={() => selectLesson(active - 1)} disabled={active === 0}><ArrowLeft size={17} /> Forrige</button>
             {active < course.lessons.length - 1
-              ? <button className="next" onClick={completeAndContinue}>Fullfør og gå til neste <ArrowRight size={17} /></button>
-              : <Link className="next" href="/courses" onClick={() => { if (!completed.includes(active)) toggleComplete(active); }}>Fullfør kurset <Check size={17} /></Link>}
+              ? <button className="next" disabled={!canComplete} onClick={completeAndContinue}>Fullfør og gå til neste <ArrowRight size={17} /></button>
+              : <button className="next" disabled={!canComplete} onClick={() => { if (!completed.includes(active)) toggleComplete(active); window.location.href = "/courses"; }}>Fullfør kurset <Check size={17} /></button>}
           </div>
         </article>
       </div>
