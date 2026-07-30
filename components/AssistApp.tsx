@@ -79,6 +79,24 @@ const copy = {
   },
 };
 
+const assistantCopy = {
+  ...copy,
+  nb: {
+    ...copy.nb,
+    hello: "Hei! Jeg heter Vedi. Hva trenger du hjelp med i dag?",
+    try: "Prøv Vedi",
+    journeyText: "Du beskriver problemet. Vedi gir ett tydelig steg, lytter til resultatet og tilpasser neste råd.",
+    journeyAlt: "Vedi viser hvordan hjelpen fungerer",
+  },
+  en: {
+    ...copy.en,
+    hello: "Hi! I’m Vedi. What do you need help with today?",
+    try: "Try Vedi",
+    journeyText: "Describe the problem. Vedi gives you one clear step, listens to the result and adapts the next suggestion.",
+    journeyAlt: "Vedi explains how the help works",
+  },
+};
+
 const icons = [Smartphone, Wifi, ShieldCheck, Tv, Printer, Laptop];
 
 function inlineFormat(text: string): ReactNode[] {
@@ -139,7 +157,7 @@ function FormattedMessage({ text }: { text: string }) {
 
 export function AssistApp() {
   const [locale, setLocale] = useState<"nb" | "en">("nb");
-  const t = copy[locale];
+  const t = assistantCopy[locale];
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -154,13 +172,13 @@ export function AssistApp() {
     setLocale(savedLocale);
     document.documentElement.lang = savedLocale === "nb" ? "nb" : "en";
     const saved = localStorage.getItem("vedoy-chat");
-    setMessages(saved ? JSON.parse(saved) : [{ id: "welcome", role: "assistant", content: copy[savedLocale].hello }]);
+    setMessages(saved ? JSON.parse(saved) : [{ id: "welcome", role: "assistant", content: assistantCopy[savedLocale].hello }]);
     const syncLanguage = (event: Event) => {
       const next = (event as CustomEvent<"nb" | "en">).detail;
       if (next === "nb" || next === "en") {
         setLocale(next);
         setMessages((current) => current.length === 1 && current[0].id === "welcome"
-          ? [{ id: "welcome", role: "assistant", content: copy[next].hello }]
+          ? [{ id: "welcome", role: "assistant", content: assistantCopy[next].hello }]
           : current);
       }
     };
@@ -179,7 +197,7 @@ export function AssistApp() {
     document.documentElement.lang = next === "nb" ? "nb" : "en";
     window.dispatchEvent(new CustomEvent("vedoy-language-change", { detail: next }));
     if (messages.length === 1 && messages[0].id === "welcome") {
-      setMessages([{ id: "welcome", role: "assistant", content: copy[next].hello }]);
+      setMessages([{ id: "welcome", role: "assistant", content: assistantCopy[next].hello }]);
     }
   }
 

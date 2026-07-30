@@ -38,6 +38,6 @@ export async function POST(request: Request) {
     return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
   } catch (error) {
     console.error("OpenAI request failed", error instanceof Error ? error.message : "unknown");
-    return Response.json({ error: parsed.locale === "nb" ? "Vedøy Assist kunne ikke svare akkurat nå." : "Vedøy Assist could not answer right now." }, { status: 502 });
+    return Response.json({ error: parsed.locale === "nb" ? "Vedi kunne ikke svare akkurat nå." : "Vedi could not answer right now." }, { status: 502 });
   }
 }
