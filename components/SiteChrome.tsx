@@ -68,11 +68,13 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/#chat">{text.help}</Link>
             <Link href="/#tema">{text.guides}</Link>
             <Link href="/courses">{text.courses}</Link>
+            <Link href="/credits">Vedi-poeng</Link>
             <a href={BOOKING_URL}>{text.book}</a>
           </nav>
           <nav className="mobile-main-nav" aria-label={locale === "nb" ? "Hurtigmeny" : "Quick menu"}>
             <Link href="/">{text.home}</Link>
             <Link href="/courses">{text.courses}</Link>
+            <Link href="/credits">Poeng</Link>
           </nav>
           <div className="tools">
             <button className="icon-button" onClick={() => setLarge(!large)} aria-pressed={large} title={text.large}><Type size={18} /></button>

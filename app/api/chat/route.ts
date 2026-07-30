@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { chatSchema, checkRateLimit, systemPrompt } from "@/lib/chat";
+import { claimVediAnswer } from "@/lib/usage";
 
 export const runtime = "nodejs";
 
@@ -11,6 +12,10 @@ export async function POST(request: Request) {
   let parsed;
   try { parsed = chatSchema.parse(await request.json()); }
   catch { return Response.json({ error: "Meldingen eller bildet er ugyldig." }, { status: 400 }); }
+  const visitorId = request.headers.get("x-vedi-visitor-id");
+  if (!visitorId || !/^[0-9a-f-]{36}$/i.test(visitorId) || !(await claimVediAnswer(visitorId))) {
+    return Response.json({ error: parsed.locale === "nb" ? "Du har brukt dagens 10 gratis spørsmål. Kjøp Vedi-poeng for å fortsette." : "You have used today’s 10 free questions. Buy Vedi credits to continue." }, { status: 402 });
+  }
   if (!process.env.OPENAI_API_KEY) {
     return Response.json({
       error: parsed.locale === "nb"

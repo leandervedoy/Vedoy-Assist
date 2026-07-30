@@ -225,9 +225,12 @@ export function AssistApp() {
     setInput("");
     setBusy(true);
     try {
+      const visitorKey = "vedi-visitor-id";
+      const visitorId = localStorage.getItem(visitorKey) || crypto.randomUUID();
+      localStorage.setItem(visitorKey, visitorId);
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-vedi-visitor-id": visitorId },
         body: JSON.stringify({ locale, messages: outgoing.map(({ role, content }) => ({ role, content })), image: image || undefined }),
       });
       if (!response.ok) {
