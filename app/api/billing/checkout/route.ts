@@ -1,13 +1,17 @@
 import { z } from "zod";
 import { billingConfigured, offers, stripe } from "@/lib/billing";
+import { grantDemoCredits } from "@/lib/usage";
 
 const requestSchema = z.object({ offer: z.enum(["credits40", "credits120", "credits300", "monthly", "pro"]), visitorId: z.string().uuid() });
 
 export async function POST(request: Request) {
-  if (!billingConfigured()) return Response.json({ error: "Betaling er ikke konfigurert ennå." }, { status: 503 });
   try {
     const { offer: offerId, visitorId } = requestSchema.parse(await request.json());
     const offer = offers[offerId];
+    if (!billingConfigured()) {
+      const balance = await grantDemoCredits(visitorId, offer.credits);
+      return Response.json({ demo: true, credits: offer.credits, balance });
+    }
     const origin = new URL(request.url).origin;
     const session = await stripe().checkout.sessions.create({
       mode: offer.mode,
