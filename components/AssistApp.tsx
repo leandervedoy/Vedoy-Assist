@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 
-type Message = { id: string; role: "user" | "assistant"; content: string };
+type Message = { id: string; role: "user" | "assistant"; content: string; image?: { dataUrl: string; name: string } };
 
 const copy = {
   nb: {
@@ -218,7 +218,7 @@ export function AssistApp() {
   async function send(text = input) {
     const clean = text.trim();
     if (!clean || busy) return;
-    const user = { id: crypto.randomUUID(), role: "user" as const, content: clean };
+    const user = { id: crypto.randomUUID(), role: "user" as const, content: clean, image: image || undefined };
     const outgoing = [...messages, user];
     const answerId = crypto.randomUUID();
     setMessages([...outgoing, { id: answerId, role: "assistant", content: "" }]);
@@ -322,6 +322,7 @@ export function AssistApp() {
           <div className="messages" aria-live="polite">
             {messages.map((message, index) => (
               <div key={message.id} className={`bubble ${message.role}`}>
+                {message.image && <img className="message-image" src={message.image.dataUrl} alt={message.image.name} />}
                 {message.content
                   ? message.role === "assistant" ? <FormattedMessage text={message.content} /> : message.content
                   : <span className="typing"><i /><i /><i /><span className="sr-only">{t.thinking}</span></span>}

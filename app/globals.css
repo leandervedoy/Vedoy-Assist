@@ -61,6 +61,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 .messages{height:400px;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--card);scrollbar-width:thin;scrollbar-color:var(--mint) transparent}
 .bubble{max-width:84%;padding:13px 16px;border-radius:19px;white-space:pre-wrap;line-height:1.55;animation:bubble-in .28s ease both}
 .bubble.assistant{background:var(--soft);border-bottom-left-radius:6px}
+.message-image{display:block;max-width:min(100%,260px);max-height:260px;margin:0 0 9px;border-radius:12px;object-fit:cover}
 .bubble.user{align-self:flex-end;background:var(--primary-dark);color:#fff;border-bottom-right-radius:6px}
 .message-content{white-space:normal}
 .message-content p{margin:0}
