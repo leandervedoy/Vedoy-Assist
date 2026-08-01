@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { CreditBadge } from "@/components/CreditBadge";
+import { normalizeChatHistory, type StoredChatMessage } from "@/lib/chatHistory";
 import {
   ArrowDown, Bot, Check, ChevronRight, ImagePlus, Laptop, Lightbulb,
   Mic, MonitorSmartphone, Printer, RefreshCw, Send, ShieldCheck,
@@ -9,7 +10,7 @@ import {
 } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 
-type Message = { id: string; role: "user" | "assistant"; content: string; image?: { dataUrl: string; name: string } };
+type Message = StoredChatMessage;
 
 const copy = {
   nb: {
@@ -175,7 +176,9 @@ export function AssistApp() {
     setLocale(savedLocale);
     document.documentElement.lang = savedLocale === "nb" ? "nb" : "en";
     const saved = localStorage.getItem("vedoy-chat");
-    setMessages(saved ? JSON.parse(saved) : [{ id: "welcome", role: "assistant", content: assistantCopy[savedLocale].hello }]);
+    let history: Message[] = [];
+    try { history = saved ? normalizeChatHistory(JSON.parse(saved)) : []; } catch { localStorage.removeItem("vedoy-chat"); }
+    setMessages(history.length ? history : [{ id: "welcome", role: "assistant", content: assistantCopy[savedLocale].hello }]);
     const syncLanguage = (event: Event) => {
       const next = (event as CustomEvent<"nb" | "en">).detail;
       if (next === "nb" || next === "en") {
@@ -190,7 +193,8 @@ export function AssistApp() {
   }, []);
 
   useEffect(() => {
-    if (messages.length) localStorage.setItem("vedoy-chat", JSON.stringify(messages.slice(-30)));
+    const persistentMessages = normalizeChatHistory(messages);
+    if (persistentMessages.length) localStorage.setItem("vedoy-chat", JSON.stringify(persistentMessages));
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages]);
 
@@ -222,7 +226,7 @@ export function AssistApp() {
     const clean = text.trim();
     if (!clean || busy) return;
     const user = { id: crypto.randomUUID(), role: "user" as const, content: clean, image: image || undefined };
-    const outgoing = [...messages, user];
+    const outgoing = [...normalizeChatHistory(messages), user];
     const answerId = crypto.randomUUID();
     setMessages([...outgoing, { id: answerId, role: "assistant", content: "" }]);
     setInput("");
