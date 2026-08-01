@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Languages, LogIn, Menu, Moon, Sun, Type, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { AuthRedirectFallback } from "@/components/AuthRedirectFallback";
 
 const BOOKING_URL = "/booking";
 
@@ -57,6 +58,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="shell">
+      <AuthRedirectFallback />
       <a className="skip" href="#main">{text.skip}</a>
       <header className="topbar">
         <div className="container nav">
@@ -69,7 +71,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/#chat">{text.help}</Link>
             <Link href="/#tema">{text.guides}</Link>
             <Link href="/courses">{text.courses}</Link>
-            <Link href="/credits">Vedi-poeng</Link>
+            <Link href="/credits">Spørsmål</Link>
             <Link href={BOOKING_URL}>{text.book}</Link>
             <Link href="/login">{text.login}</Link>
           </nav>
@@ -88,7 +90,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <Link href="/" onClick={() => setMenuOpen(false)}>{text.home}</Link>
           <Link href="/#chat" onClick={() => setMenuOpen(false)}>{text.help}</Link>
           <Link href="/courses" onClick={() => setMenuOpen(false)}>{text.courses}</Link>
-          <Link href="/credits" onClick={() => setMenuOpen(false)}>Vedi-poeng</Link>
+          <Link href="/credits" onClick={() => setMenuOpen(false)}>Spørsmål</Link>
           <Link href={BOOKING_URL} onClick={() => setMenuOpen(false)}>{text.book}</Link>
           <Link href="/login" onClick={() => setMenuOpen(false)}>{text.login}</Link>
         </nav>
