@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Languages, Menu, Moon, Sun, Type, X } from "lucide-react";
+import { Languages, LogIn, Menu, Moon, Sun, Type, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const BOOKING_URL = "/booking";
@@ -17,13 +17,13 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     courses: "Kurs", book: "Bestill IT-hjelp", large: "Stor tekst",
     theme: dark ? "Bytt til lys visning" : "Bytt til mørk visning",
     language: "Bytt til engelsk", tagline: "Teknologihjelp, forklart enkelt.",
-    privacy: "Personvern", terms: "Vilkår", contact: "Kontakt", bookShort: "Bestill hjelp", admin: "Admin", status: "Status",
+    privacy: "Personvern", terms: "Vilkår", contact: "Kontakt", bookShort: "Bestill hjelp", admin: "Admin", status: "Status", login: "Logg inn",
   } : {
     skip: "Skip to content", home: "Home", help: "Get help", guides: "Simple guides",
     courses: "Courses", book: "Book IT help", large: "Large text",
     theme: dark ? "Switch to light mode" : "Switch to dark mode",
     language: "Switch to Norwegian", tagline: "Technology help, explained simply.",
-    privacy: "Privacy", terms: "Terms", contact: "Contact", bookShort: "Book help", admin: "Admin", status: "Status",
+    privacy: "Privacy", terms: "Terms", contact: "Contact", bookShort: "Book help", admin: "Admin", status: "Status", login: "Sign in",
   };
 
   useEffect(() => {
@@ -71,6 +71,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/courses">{text.courses}</Link>
             <Link href="/credits">Vedi-poeng</Link>
             <Link href={BOOKING_URL}>{text.book}</Link>
+            <Link href="/login">{text.login}</Link>
           </nav>
           <div className="tools">
             <button className="icon-button" onClick={() => setLarge(!large)} aria-pressed={large} title={text.large}><Type size={18} /></button>
@@ -89,6 +90,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <Link href="/courses" onClick={() => setMenuOpen(false)}>{text.courses}</Link>
           <Link href="/credits" onClick={() => setMenuOpen(false)}>Vedi-poeng</Link>
           <Link href={BOOKING_URL} onClick={() => setMenuOpen(false)}>{text.book}</Link>
+          <Link href="/login" onClick={() => setMenuOpen(false)}>{text.login}</Link>
         </nav>
       </header>
       {children}
@@ -102,6 +104,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/contact">{text.contact}</Link>
             <Link href={BOOKING_URL}>{text.bookShort}</Link>
             <Link href="/status">{text.status}</Link>
+            <Link href="/login"><LogIn size={14} /> {text.login}</Link>
             <Link href="/admin">{text.admin}</Link>
           </nav>
         </div>
