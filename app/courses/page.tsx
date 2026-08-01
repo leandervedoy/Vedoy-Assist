@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Clock3, ExternalLink, GraduationCap, LayoutDashboard, LockKeyhole, LogOut, Play, Plus, Trash2, Upload } from "lucide-react";
+import { BookOpen, Clock3, ExternalLink, GraduationCap, LayoutDashboard, LockKeyhole, Play, Plus, Trash2, Upload } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { SiteChrome } from "@/components/SiteChrome";
+import { CourseAccessWall } from "@/components/CourseAccessWall";
+import { supabaseBrowser } from "@/lib/supabase/client";
 
 type Course = {
   id: string;
@@ -39,24 +41,21 @@ function readCourses() {
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>(DEFAULT_COURSES);
-  const [email, setEmail] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
-  const [emailError, setEmailError] = useState("");
   const [cover, setCover] = useState("");
+  const [access, setAccess] = useState<"loading" | "allowed" | "denied">("loading");
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setCourses(readCourses()), []);
+  useEffect(() => {
+    setCourses(readCourses());
+    const supabase = supabaseBrowser();
+    if (!supabase) { setAccess("denied"); return; }
+    void supabase.auth.getUser().then(({ data }) => { setAccess(data.user ? "allowed" : "denied"); setIsAdmin(data.user?.email?.toLowerCase() === ADMIN_EMAIL); });
+  }, []);
 
   function save(next: Course[]) {
     setCourses(next);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  }
-
-  function unlock(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const accepted = email.trim().toLowerCase() === ADMIN_EMAIL;
-    setIsAdmin(accepted);
-    setEmailError(accepted ? "" : "Denne e-postadressen har ikke admin-tilgang.");
   }
 
   function addCourse(event: FormEvent<HTMLFormElement>) {
@@ -87,6 +86,8 @@ export default function CoursesPage() {
     reader.onload = () => setCover(String(reader.result || ""));
     reader.readAsDataURL(file);
   }
+
+  if (access !== "allowed") return <SiteChrome><CourseAccessWall loading={access === "loading"} /></SiteChrome>;
 
   return (
     <SiteChrome>
@@ -126,16 +127,9 @@ export default function CoursesPage() {
           </div>
         </section>
 
-        <section className="container admin-area">
-          {!isAdmin ? (
-            <div className="admin-login">
-              <div className="admin-icon"><LockKeyhole size={24} /></div>
-              <div><span className="eyebrow">For kursansvarlig</span><h2>Administrer kurs</h2><p>Logg inn med admin-e-post for å legge til kurs i denne nettleseren.</p></div>
-              <form onSubmit={unlock}><label htmlFor="admin-email">E-post</label><div><input id="admin-email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="navn@vedoy.store" required /><button type="submit">Åpne admin</button></div>{emailError && <p className="form-error" role="alert">{emailError}</p>}</form>
-            </div>
-          ) : (
+        {isAdmin && <section className="container admin-area">
             <div className="admin-panel">
-              <div className="admin-panel-head"><div><span className="admin-status"><span /> Admin aktiv</span><h2>Legg til et nytt kurs</h2><p>Kurset lagres lokalt i denne nettleseren.</p></div><div className="admin-panel-actions"><Link className="course-setup-link" href="/courses/setup"><LayoutDashboard size={16} /> Åpne Kursoppsett</Link><button className="admin-logout" onClick={() => { setIsAdmin(false); setEmail(""); }}><LogOut size={16} /> Logg ut</button></div></div>
+              <div className="admin-panel-head"><div><span className="admin-status"><span /> Admin aktiv</span><h2>Legg til et nytt kurs</h2><p>Kurset lagres lokalt i denne nettleseren.</p></div><div className="admin-panel-actions"><Link className="course-setup-link" href="/courses/setup"><LayoutDashboard size={16} /> Åpne Kursoppsett</Link></div></div>
               <form className="course-form" onSubmit={addCourse}>
                 <label>Kurstitel<input name="title" required placeholder="For eksempel: Lær iPhone på 30 minutter" /></label>
                 <label className="form-wide">Kort beskrivelse<textarea name="description" required rows={3} placeholder="Hva lærer deltakeren?" /></label>
@@ -147,8 +141,7 @@ export default function CoursesPage() {
               </form>
               <aside className="admin-notice"><LockKeyhole size={18} /><p><strong>Dette er en lokal admin-demo.</strong> Før publisering må den kobles til ekte innlogging og en database. E-postkontrollen alene er ikke sikker.</p></aside>
             </div>
-          )}
-        </section>
+        </section>}
       </main>
     </SiteChrome>
   );

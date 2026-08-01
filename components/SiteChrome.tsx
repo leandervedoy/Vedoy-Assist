@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Languages, LogIn, Menu, Moon, Sun, Type, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthRedirectFallback } from "@/components/AuthRedirectFallback";
+import { SessionModeGuard } from "@/components/SessionModeGuard";
 
 const BOOKING_URL = "/booking";
 
@@ -15,13 +16,13 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const text = locale === "nb" ? {
     skip: "Hopp til innhold", home: "Hjem", help: "Få hjelp", guides: "Enkle guider",
-    courses: "Kurs", book: "Bestill IT-hjelp", large: "Stor tekst",
+    courses: "Kurs", blog: "Blogg", book: "Bestill IT-hjelp", large: "Stor tekst",
     theme: dark ? "Bytt til lys visning" : "Bytt til mørk visning",
     language: "Bytt til engelsk", tagline: "Teknologihjelp, forklart enkelt.",
     privacy: "Personvern", terms: "Vilkår", contact: "Kontakt", bookShort: "Bestill hjelp", admin: "Admin", status: "Status", login: "Logg inn",
   } : {
     skip: "Skip to content", home: "Home", help: "Get help", guides: "Simple guides",
-    courses: "Courses", book: "Book IT help", large: "Large text",
+    courses: "Courses", blog: "Blog", book: "Book IT help", large: "Large text",
     theme: dark ? "Switch to light mode" : "Switch to dark mode",
     language: "Switch to Norwegian", tagline: "Technology help, explained simply.",
     privacy: "Privacy", terms: "Terms", contact: "Contact", bookShort: "Book help", admin: "Admin", status: "Status", login: "Sign in",
@@ -59,6 +60,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
     <div className="shell">
       <AuthRedirectFallback />
+      <SessionModeGuard />
       <a className="skip" href="#main">{text.skip}</a>
       <header className="topbar">
         <div className="container nav">
@@ -71,6 +73,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/#chat">{text.help}</Link>
             <Link href="/#tema">{text.guides}</Link>
             <Link href="/courses">{text.courses}</Link>
+            <Link href="/blog">{text.blog}</Link>
             <Link href="/credits">Spørsmål</Link>
             <Link href={BOOKING_URL}>{text.book}</Link>
             <Link href="/login">{text.login}</Link>
@@ -90,6 +93,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <Link href="/" onClick={() => setMenuOpen(false)}>{text.home}</Link>
           <Link href="/#chat" onClick={() => setMenuOpen(false)}>{text.help}</Link>
           <Link href="/courses" onClick={() => setMenuOpen(false)}>{text.courses}</Link>
+          <Link href="/blog" onClick={() => setMenuOpen(false)}>{text.blog}</Link>
           <Link href="/credits" onClick={() => setMenuOpen(false)}>Spørsmål</Link>
           <Link href={BOOKING_URL} onClick={() => setMenuOpen(false)}>{text.book}</Link>
           <Link href="/login" onClick={() => setMenuOpen(false)}>{text.login}</Link>
@@ -101,6 +105,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <div><b>Vedøy Assist</b><div style={{ color: "var(--muted)", fontSize: 14 }}>{text.tagline}</div></div>
           <nav className="footer-nav">
             <Link href="/courses">{text.courses}</Link>
+            <Link href="/blog">{text.blog}</Link>
             <Link href="/privacy">{text.privacy}</Link>
             <Link href="/terms">{text.terms}</Link>
             <Link href="/contact">{text.contact}</Link>

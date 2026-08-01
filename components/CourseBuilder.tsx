@@ -25,7 +25,7 @@ function loadDrafts() {
   }
 }
 
-export function CourseBuilder() {
+export function CourseBuilder({ preauthorized = false }: { preauthorized?: boolean }) {
   const [authorized, setAuthorized] = useState(false);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
@@ -48,8 +48,8 @@ export function CourseBuilder() {
     } else {
       setSelected({ moduleId: draft.modules[0].id, lessonId: draft.modules[0].lessons[0].id });
     }
-    setAuthorized(sessionStorage.getItem("vedoy-course-admin") === ADMIN_EMAIL);
-  }, []);
+    setAuthorized(preauthorized || sessionStorage.getItem("vedoy-course-admin") === ADMIN_EMAIL);
+  }, [preauthorized]);
 
   const selectedLesson = useMemo(() => {
     if (!selected) return null;

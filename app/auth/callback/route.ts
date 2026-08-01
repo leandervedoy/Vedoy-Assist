@@ -14,6 +14,6 @@ export async function GET(request: Request) {
       setAll(values) { values.forEach(({ name, value, options }) => response.cookies.set(name, value, options)); },
     },
   });
-  await supabase.auth.exchangeCodeForSession(code);
-  return response;
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  return error ? NextResponse.redirect(new URL("/login?error=auth", requestUrl.origin)) : response;
 }
