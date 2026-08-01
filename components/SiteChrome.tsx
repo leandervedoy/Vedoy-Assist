@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Languages, Moon, Sun, Type } from "lucide-react";
+import { Languages, Menu, Moon, Sun, Type, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const BOOKING_URL = "/booking";
@@ -11,6 +11,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const [dark, setDark] = useState(false);
   const [large, setLarge] = useState(false);
   const [locale, setLocale] = useState<"nb" | "en">("nb");
+  const [menuOpen, setMenuOpen] = useState(false);
   const text = locale === "nb" ? {
     skip: "Hopp til innhold", home: "Hjem", help: "Få hjelp", guides: "Enkle guider",
     courses: "Kurs", book: "Bestill IT-hjelp", large: "Stor tekst",
@@ -71,19 +72,24 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/credits">Vedi-poeng</Link>
             <Link href={BOOKING_URL}>{text.book}</Link>
           </nav>
-          <nav className="mobile-main-nav" aria-label={locale === "nb" ? "Hurtigmeny" : "Quick menu"}>
-            <Link href="/">{text.home}</Link>
-            <Link href="/courses">{text.courses}</Link>
-            <Link href="/credits">Poeng</Link>
-          </nav>
           <div className="tools">
             <button className="icon-button" onClick={() => setLarge(!large)} aria-pressed={large} title={text.large}><Type size={18} /></button>
             <button className="icon-button" onClick={() => setDark(!dark)} aria-label={text.theme}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             <button className="pill" onClick={() => chooseLanguage(locale === "nb" ? "en" : "nb")} aria-label={text.language} title={text.language}>
               <Languages size={17} /><span className="label"> {locale === "nb" ? "NB" : "EN"}</span>
             </button>
+            <button className="menu-toggle" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-controls="mobile-main-nav" aria-label={menuOpen ? "Lukk meny" : "Åpne meny"}>
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
         </div>
+        <nav id="mobile-main-nav" className={`mobile-main-nav ${menuOpen ? "open" : ""}`} aria-label={locale === "nb" ? "Hurtigmeny" : "Quick menu"}>
+          <Link href="/" onClick={() => setMenuOpen(false)}>{text.home}</Link>
+          <Link href="/#chat" onClick={() => setMenuOpen(false)}>{text.help}</Link>
+          <Link href="/courses" onClick={() => setMenuOpen(false)}>{text.courses}</Link>
+          <Link href="/credits" onClick={() => setMenuOpen(false)}>Vedi-poeng</Link>
+          <Link href={BOOKING_URL} onClick={() => setMenuOpen(false)}>{text.book}</Link>
+        </nav>
       </header>
       {children}
       <footer className="footer">

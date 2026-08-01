@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 type Balance = { freeRemaining: number; credits: number };
 
-export function CreditBadge() {
+export function CreditBadge({ locale }: { locale: "nb" | "en" }) {
   const [balance, setBalance] = useState<Balance | null>(null);
   useEffect(() => {
     const load = () => {
@@ -22,9 +22,15 @@ export function CreditBadge() {
     window.addEventListener("vedi-usage-change", load);
     return () => window.removeEventListener("vedi-usage-change", load);
   }, []);
-  return <Link className="credit-badge" href="/credits" title="Kjøp flere Vedi-poeng">
+  const freeRemaining = balance?.freeRemaining ?? 10;
+  const credits = balance?.credits ?? 0;
+  const copy = locale === "nb"
+    ? { title: "Se priser og kjøp flere Vedi-poeng", remaining: "gratis igjen", today: "i dag", credits: "Vedi-poeng" }
+    : { title: "See prices and buy more Vedi credits", remaining: "free left", today: "today", credits: "Vedi credits" };
+
+  return <Link className="credit-badge" href="/credits" title={copy.title} aria-label={`${freeRemaining} ${copy.remaining} ${copy.today}. ${credits} ${copy.credits}.`}>
     <Coins size={16} />
-    <span><b>{balance?.credits ?? 0} poeng</b><small>{balance?.freeRemaining ?? "–"}/10 gratis</small></span>
+    <span><b>{freeRemaining} {copy.remaining}</b><small>{credits} {copy.credits} · {copy.today}</small></span>
     <Plus size={15} />
   </Link>;
 }

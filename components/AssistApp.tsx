@@ -28,6 +28,7 @@ const copy = {
     title: <>Smart teknologihjelp, <em>gjort enkelt.</em></>,
     lead: "AI-hjelp for PC, mobil, TV, Wi-Fi og mer – forklart rolig på ditt språk.",
     try: "Prøv Vedøy Assist",
+    ctaNote: "10 gratis spørsmål hver dag • Ingen registrering",
     trust: ["Ingen registrering", "Personvernvennlig", "Norsk og engelsk"],
     ready: "Klar til å hjelpe",
     safe: "Del aldri passord, BankID-koder eller kortinformasjon.",
@@ -61,6 +62,7 @@ const copy = {
     title: <>Smart technology help, <em>made simple.</em></>,
     lead: "AI help for PC, mobile, TV, Wi-Fi and more – calmly explained in your language.",
     try: "Try Vedøy Assist",
+    ctaNote: "10 free questions every day • No registration",
     trust: ["No registration", "Privacy friendly", "Norwegian and English"],
     ready: "Ready to help",
     safe: "Never share passwords, BankID codes or card information.",
@@ -299,6 +301,7 @@ export function AssistApp() {
           <h1>{t.title}</h1>
           <p className="lead">{t.lead}</p>
           <a className="hero-cta" href="#chat">{t.try} <ChevronRight size={19} /></a>
+          <p className="hero-cta-note">{t.ctaNote}</p>
           <div className="trust">
             {t.trust.map((item) => <span key={item}><Check size={16} /> {item}</span>)}
           </div>
@@ -314,7 +317,7 @@ export function AssistApp() {
             <div className="assistant-avatar"><Bot size={23} /></div>
             <div><b>Vedøy Assist</b><p><span className="status" /> {t.ready}</p></div>
             <div className="chat-actions">
-              <CreditBadge />
+              <CreditBadge locale={locale} />
               <button className="reset-button" onClick={resetChat} aria-label={t.reset} title={t.reset}><RefreshCw size={16} /></button>
               <div className="language-switch" aria-label={t.language}>
                 <button onClick={() => chooseLanguage("nb")} aria-pressed={locale === "nb"}>NB</button>
@@ -327,7 +330,7 @@ export function AssistApp() {
               <div key={message.id} className={`bubble ${message.role}`}>
                 {message.image && <img className="message-image" src={message.image.dataUrl} alt={message.image.name} />}
                 {message.content
-                  ? message.role === "assistant" ? <FormattedMessage text={message.content} /> : message.content
+                  ? <FormattedMessage text={message.content} />
                   : <span className="typing"><i /><i /><i /><span className="sr-only">{t.thinking}</span></span>}
                 {message.role === "assistant" && message.content && (
                   <div className="feedback">
