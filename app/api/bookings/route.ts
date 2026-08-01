@@ -130,8 +130,13 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   if (!isAdmin(request)) return Response.json({ error: "Ikke autorisert." }, { status: 401 });
   if (!databaseConfigured()) return Response.json({ error: "Databasen er ikke konfigurert." }, { status: 503 });
-  const [bookings, staff, unavailability] = await Promise.all([listHumanBookings(), listStaffMembers(), listStaffUnavailability()]);
-  return Response.json({ bookings, staff, unavailability });
+  try {
+    const [bookings, staff, unavailability] = await Promise.all([listHumanBookings(), listStaffMembers(), listStaffUnavailability()]);
+    return Response.json({ bookings, staff, unavailability });
+  } catch (error) {
+    console.error("Booking admin load failed", error);
+    return Response.json({ error: "Kunne ikke koble til databasen. Kontroller DATABASE_URL i Vercel og prøv igjen." }, { status: 503 });
+  }
 }
 
 export async function PATCH(request: Request) {

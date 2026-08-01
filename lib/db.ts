@@ -18,6 +18,8 @@ export function db(): Sql {
       max: 1,
       prepare: false,
       ssl: "require",
+      connect_timeout: 8,
+      idle_timeout: 20,
     });
   }
   return global.vedoySql;

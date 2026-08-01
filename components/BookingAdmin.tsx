@@ -57,8 +57,10 @@ export function BookingAdmin() {
 
   async function load(nextToken = token) {
     setLoading(true); setMessage("");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15_000);
     try {
-      const response = await fetch("/api/bookings", { headers: { "x-vedoy-admin-token": nextToken } });
+      const response = await fetch("/api/bookings", { headers: { "x-vedoy-admin-token": nextToken }, signal: controller.signal });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Kunne ikke hente bestillinger.");
       setBookings(result.bookings || []);
@@ -66,8 +68,8 @@ export function BookingAdmin() {
       setUnavailability(result.unavailability || []);
       setAuthenticated(true);
       sessionStorage.setItem("vedoy-booking-admin-token", nextToken);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Noe gikk galt."); }
-    finally { setLoading(false); }
+    } catch (error) { setMessage(error instanceof DOMException && error.name === "AbortError" ? "Innloggingen tok for lang tid. Kontroller DATABASE_URL i Vercel, og prøv igjen." : error instanceof Error ? error.message : "Noe gikk galt."); }
+    finally { window.clearTimeout(timeout); setLoading(false); }
   }
 
   function login(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void load(token); }
