@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CheckCircle2, Clock3, Coffee, House, MapPin, MonitorUp, PhoneCall, ShieldCheck, UserRoundCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock3, Coffee, House, MapPin, MonitorUp, PhoneCall, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Locale = "nb" | "en";
@@ -167,7 +167,7 @@ export function BookingForm() {
             <label className="wide">{text.email}<input name="email" type="email" autoComplete="email" required maxLength={160} /></label>
             <label><span><CalendarDays size={16} /> {text.date}</span><input name="preferredDate" type="date" min={dateRange.min} max={dateRange.max} value={preferredDate} onChange={event => void loadAvailability(event.target.value)} required /></label>
             <label><span><Clock3 size={16} /> {text.time}</span><select name="timeWindow" required><option value="morning">{text.times.morning}</option><option value="day">{text.times.day}</option><option value="evening">{text.times.evening}</option></select></label>
-            {preferredDate && <label className="wide"><span><UserRoundCheck size={16} /> {text.staff}</span>{staffLoading ? <small>{text.loadingStaff}</small> : staffLoaded && availableStaff.length === 0 ? <small className="booking-no-staff">{text.noStaff}</small> : <select name="staffMemberId"><option value="">{text.noPreference}</option>{availableStaff.map(member => <option value={member.id} key={member.id}>{member.name} · {member.role}</option>)}</select>}</label>}
+            {preferredDate && <label className="wide booking-staff-field"><span><UserRoundCheck size={16} /> {text.staff}</span>{staffLoading ? <small className="booking-availability-loading">{text.loadingStaff}</small> : staffLoaded && availableStaff.length === 0 ? <small className="booking-no-staff"><AlertTriangle size={17} /> {text.noStaff}</small> : <><select name="staffMemberId"><option value="">{text.noPreference}</option>{availableStaff.map(member => <option value={member.id} key={member.id}>{member.name} · {member.role}</option>)}</select>{staffLoaded && <small className="booking-availability-count"><CheckCircle2 size={14} /> {availableStaff.length} {locale === "nb" ? availableStaff.length === 1 ? "ansatt er ledig denne dagen" : "ansatte er ledige denne dagen" : availableStaff.length === 1 ? "staff member is available this day" : "staff members are available this day"}</small>}</>}</label>}
             {service === "home" && <label className="wide"><span><MapPin size={16} /> {text.address}</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={220} /></label>}
             {service === "public" && <label className="wide"><span><MapPin size={16} /> {text.place}</span><select name="meetingPlace" required><option value="library">{text.places.library}</option><option value="cafe">{text.places.cafe}</option><option value="decide_later">{text.places.decide_later}</option></select></label>}
             <label className="wide">{text.problem}<textarea name="problem" rows={5} required minLength={10} maxLength={1500} placeholder={text.problemHint} /><small>{text.safety}</small></label>
