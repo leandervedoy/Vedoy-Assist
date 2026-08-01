@@ -15,6 +15,8 @@ const valid = {
 
 describe("booking validation", () => {
   it("accepts a complete online request", () => expect(bookingSchema.parse(valid).service).toBe("online"));
+  it("accepts an optional employee preference", () => expect(bookingSchema.parse({ ...valid, staffMemberId: "33e78b89-a034-4a01-9be1-52bb855078d7" }).staffMemberId).toBeTruthy());
+  it("rejects an invalid employee id", () => expect(() => bookingSchema.parse({ ...valid, staffMemberId: "not-an-id" })).toThrow());
   it("requires an address for a home visit", () => expect(() => bookingSchema.parse({ ...valid, service: "home", address: "" })).toThrow());
   it("requires a meeting place for public help", () => expect(() => bookingSchema.parse({ ...valid, service: "public" })).toThrow());
   it("accepts dates within six months", () => expect(validateBookingDate("2026-08-20", new Date("2026-08-01T10:00:00Z"))).toBe(true));

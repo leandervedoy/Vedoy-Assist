@@ -6,6 +6,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Locale = "nb" | "en";
 type Service = "online" | "phone" | "home" | "public";
+type StaffOption = { id: string; name: string; role: string; color: string };
 
 const copy = {
   nb: {
@@ -20,6 +21,7 @@ const copy = {
     },
     formTitle: "Fortell hva du trenger hjelp med",
     name: "Navn", email: "E-post", phone: "Telefonnummer", date: "Ønsket dato", time: "Når passer det best?",
+    staff: "Ønsket hjelper", noPreference: "Ingen preferanse", noStaff: "Ingen ansatte er ledige denne dagen. Velg en annen dato.", loadingStaff: "Sjekker hvem som er ledig …",
     times: { morning: "Formiddag (09–12)", day: "Dagtid (12–16)", evening: "Ettermiddag (16–19)" },
     address: "Adresse i Haugesund", place: "Ønsket møtested",
     places: { library: "Haugesund folkebibliotek", cafe: "Kafé i Haugesund sentrum", decide_later: "Avtales senere" },
@@ -42,6 +44,7 @@ const copy = {
     },
     formTitle: "Tell us what you need help with",
     name: "Name", email: "Email", phone: "Phone number", date: "Preferred date", time: "What time works best?",
+    staff: "Preferred helper", noPreference: "No preference", noStaff: "No staff are available on this date. Choose another date.", loadingStaff: "Checking availability …",
     times: { morning: "Morning (09–12)", day: "Daytime (12–16)", evening: "Afternoon (16–19)" },
     address: "Address in Haugesund", place: "Preferred meeting place",
     places: { library: "Haugesund public library", cafe: "Café in Haugesund city centre", decide_later: "Decide later" },
@@ -68,6 +71,10 @@ export function BookingForm() {
   const [error, setError] = useState("");
   const [reference, setReference] = useState("");
   const [dateRange, setDateRange] = useState({ min: "", max: "" });
+  const [preferredDate, setPreferredDate] = useState("");
+  const [availableStaff, setAvailableStaff] = useState<StaffOption[]>([]);
+  const [staffLoading, setStaffLoading] = useState(false);
+  const [staffLoaded, setStaffLoaded] = useState(false);
   const text = copy[locale];
 
   useEffect(() => {
@@ -81,7 +88,27 @@ export function BookingForm() {
     return () => window.removeEventListener("vedoy-language-change", onLanguage);
   }, []);
 
-  const services = useMemo(() => (Object.keys(serviceIcons) as Service[]), []);
+  const services = useMemo(() => Object.keys(serviceIcons) as Service[], []);
+
+  async function loadAvailability(date: string) {
+    setPreferredDate(date);
+    setAvailableStaff([]);
+    setStaffLoaded(false);
+    setError("");
+    if (!date) return;
+    setStaffLoading(true);
+    try {
+      const response = await fetch(`/api/bookings/availability?date=${encodeURIComponent(date)}`);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || text.error);
+      setAvailableStaff(result.staff || []);
+      setStaffLoaded(true);
+    } catch (availabilityError) {
+      setError(availabilityError instanceof Error ? availabilityError.message : text.error);
+    } finally {
+      setStaffLoading(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -96,7 +123,7 @@ export function BookingForm() {
         body: JSON.stringify({
           service,
           name: data.get("name"), email: data.get("email"), phone: data.get("phone"),
-          preferredDate: data.get("preferredDate"), timeWindow: data.get("timeWindow"),
+          preferredDate: data.get("preferredDate"), timeWindow: data.get("timeWindow"), staffMemberId: data.get("staffMemberId") || undefined,
           address: data.get("address") || "", meetingPlace: data.get("meetingPlace") || undefined,
           problem: data.get("problem"), locale, consent: data.get("consent") === "on",
         }),
@@ -104,6 +131,8 @@ export function BookingForm() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || text.error);
       setReference(result.reference);
+      setPreferredDate("");
+      setAvailableStaff([]);
       form.reset();
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : text.error);
@@ -136,15 +165,16 @@ export function BookingForm() {
             <label>{text.name}<input name="name" autoComplete="name" required minLength={2} maxLength={80} /></label>
             <label>{text.phone}<input name="phone" type="tel" autoComplete="tel" required minLength={6} maxLength={30} /></label>
             <label className="wide">{text.email}<input name="email" type="email" autoComplete="email" required maxLength={160} /></label>
-            <label><span><CalendarDays size={16} /> {text.date}</span><input name="preferredDate" type="date" min={dateRange.min} max={dateRange.max} required /></label>
+            <label><span><CalendarDays size={16} /> {text.date}</span><input name="preferredDate" type="date" min={dateRange.min} max={dateRange.max} value={preferredDate} onChange={event => void loadAvailability(event.target.value)} required /></label>
             <label><span><Clock3 size={16} /> {text.time}</span><select name="timeWindow" required><option value="morning">{text.times.morning}</option><option value="day">{text.times.day}</option><option value="evening">{text.times.evening}</option></select></label>
+            {preferredDate && <label className="wide"><span><UserRoundCheck size={16} /> {text.staff}</span>{staffLoading ? <small>{text.loadingStaff}</small> : staffLoaded && availableStaff.length === 0 ? <small className="booking-no-staff">{text.noStaff}</small> : <select name="staffMemberId"><option value="">{text.noPreference}</option>{availableStaff.map(member => <option value={member.id} key={member.id}>{member.name} · {member.role}</option>)}</select>}</label>}
             {service === "home" && <label className="wide"><span><MapPin size={16} /> {text.address}</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={220} /></label>}
             {service === "public" && <label className="wide"><span><MapPin size={16} /> {text.place}</span><select name="meetingPlace" required><option value="library">{text.places.library}</option><option value="cafe">{text.places.cafe}</option><option value="decide_later">{text.places.decide_later}</option></select></label>}
             <label className="wide">{text.problem}<textarea name="problem" rows={5} required minLength={10} maxLength={1500} placeholder={text.problemHint} /><small>{text.safety}</small></label>
             <label className="booking-consent wide"><input name="consent" type="checkbox" required /><span>{text.consent}</span></label>
           </div>
           {error && <div className="booking-error" role="alert"><p>{error}</p><Link href="/contact">{text.direct} <ArrowRight size={15} /></Link></div>}
-          <button className="booking-submit" type="submit" disabled={pending}>{pending ? text.sending : text.submit}<ArrowRight size={18} /></button>
+          <button className="booking-submit" type="submit" disabled={pending || (staffLoaded && availableStaff.length === 0)}>{pending ? text.sending : text.submit}<ArrowRight size={18} /></button>
         </form>
       </section>
     </main>

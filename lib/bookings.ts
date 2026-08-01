@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const bookingServices = ["online", "phone", "home", "public"] as const;
 export const bookingTimeWindows = ["morning", "day", "evening"] as const;
-export const bookingStatuses = ["requested", "confirmed", "completed", "cancelled"] as const;
+export const bookingStatuses = ["requested", "proposed", "confirmed", "completed", "cancelled"] as const;
 
 export const bookingSchema = z.object({
   service: z.enum(bookingServices),
@@ -10,6 +10,7 @@ export const bookingSchema = z.object({
   email: z.string().trim().email().max(160),
   phone: z.string().trim().min(6).max(30).regex(/^[+\d\s()\-]+$/),
   preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  staffMemberId: z.string().uuid().optional(),
   timeWindow: z.enum(bookingTimeWindows),
   address: z.string().trim().max(220).optional().default(""),
   meetingPlace: z.enum(["library", "cafe", "decide_later"]).optional(),

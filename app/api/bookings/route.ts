@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { bookingSchema, bookingStatuses, checkBookingRateLimit, createBookingReference, validateBookingDate } from "@/lib/bookings";
-import { createHumanBooking, listHumanBookings, updateHumanBooking } from "@/lib/bookingRepository";
+import { createHumanBooking, isStaffAvailable, listHumanBookings, listStaffMembers, listStaffUnavailability, updateHumanBooking } from "@/lib/bookingRepository";
 import { databaseConfigured } from "@/lib/db";
 
 const updateSchema = z.object({
@@ -8,6 +8,8 @@ const updateSchema = z.object({
   status: z.enum(bookingStatuses),
   appointmentAt: z.string().datetime().nullable().optional(),
   adminNotes: z.string().max(1000).optional(),
+  staffMemberId: z.string().uuid().nullable().optional(),
+  sendProposal: z.boolean().optional().default(false),
 });
 
 function isAdmin(request: Request) {
@@ -43,6 +45,40 @@ async function notifyHuman(reference: string, input: z.infer<typeof bookingSchem
   return true;
 }
 
+function appointmentText(value: string, locale: "nb" | "en") {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "nb-NO", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "Europe/Oslo",
+  }).format(new Date(value));
+}
+
+async function sendTimeProposal(booking: Awaited<ReturnType<typeof updateHumanBooking>>) {
+  if (!booking?.appointment_at || !process.env.RESEND_API_KEY || !process.env.BOOKING_FROM_EMAIL) return false;
+  const norwegian = booking.locale !== "en";
+  const when = appointmentText(booking.appointment_at, booking.locale);
+  const subject = norwegian ? `Forslag til tidspunkt fra Vedøy · ${booking.reference}` : `Suggested appointment from Vedøy · ${booking.reference}`;
+  const intro = norwegian ? `Hei ${escapeHtml(booking.name)}!` : `Hi ${escapeHtml(booking.name)}!`;
+  const copy = norwegian
+    ? `Vi foreslår <b>${escapeHtml(when)}</b> for teknologihjelpen din. Svar på denne e-posten for å bekrefte, eller fortell oss hvilket tidspunkt som passer bedre.`
+    : `We suggest <b>${escapeHtml(when)}</b> for your technology help. Reply to this email to confirm, or tell us what time works better.`;
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.BOOKING_FROM_EMAIL,
+      to: [booking.email],
+      reply_to: process.env.BOOKING_REPLY_TO_EMAIL || process.env.BOOKING_NOTIFY_EMAIL,
+      subject,
+      html: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#20251f"><h1 style="font-size:24px">${intro}</h1><p style="line-height:1.65">${copy}</p><p style="padding:14px;border-radius:10px;background:#eef5ec"><b>${escapeHtml(when)}</b><br>${escapeHtml(serviceNames[booking.service] || booking.service)} · ${escapeHtml(booking.reference)}</p><p style="line-height:1.65">${norwegian ? "Vennlig hilsen Vedøy Assist" : "Kind regards, Vedøy Assist"}</p></div>`,
+    }),
+  });
+  if (!response.ok) throw new Error(`Resend returned ${response.status}`);
+  return true;
+}
+
+const serviceNames: Record<string, string> = { online: "Nett", phone: "Telefon", home: "Hjemmebesøk", public: "Kafé/bibliotek" };
+
 export async function POST(request: Request) {
   if (!checkBookingRateLimit(clientKey(request))) {
     return Response.json({ error: "For mange bestillingsforsøk. Vent litt og prøv igjen." }, { status: 429 });
@@ -51,6 +87,9 @@ export async function POST(request: Request) {
     const input = bookingSchema.parse(await request.json());
     if (!validateBookingDate(input.preferredDate)) {
       return Response.json({ error: "Velg en dato fra i dag og inntil seks måneder frem." }, { status: 400 });
+    }
+    if (databaseConfigured() && input.staffMemberId && !await isStaffAvailable(input.staffMemberId, input.preferredDate)) {
+      return Response.json({ error: "Den valgte ansatte er ikke tilgjengelig denne dagen. Velg en annen ansatt eller dato." }, { status: 409 });
     }
     const reference = createBookingReference();
     let saved = false;
@@ -80,7 +119,8 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   if (!isAdmin(request)) return Response.json({ error: "Ikke autorisert." }, { status: 401 });
   if (!databaseConfigured()) return Response.json({ error: "Databasen er ikke konfigurert." }, { status: 503 });
-  return Response.json({ bookings: await listHumanBookings() });
+  const [bookings, staff, unavailability] = await Promise.all([listHumanBookings(), listStaffMembers(), listStaffUnavailability()]);
+  return Response.json({ bookings, staff, unavailability });
 }
 
 export async function PATCH(request: Request) {
@@ -88,9 +128,20 @@ export async function PATCH(request: Request) {
   if (!databaseConfigured()) return Response.json({ error: "Databasen er ikke konfigurert." }, { status: 503 });
   try {
     const input = updateSchema.parse(await request.json());
-    const booking = await updateHumanBooking(input.id, input.status, input.appointmentAt, input.adminNotes);
+    if (input.sendProposal && (!input.appointmentAt || input.status !== "proposed" || !input.staffMemberId)) {
+      return Response.json({ error: "Velg et tidspunkt før du sender forslaget." }, { status: 400 });
+    }
+    const booking = await updateHumanBooking(input.id, input.status, input.appointmentAt, input.adminNotes, input.staffMemberId);
     if (!booking) return Response.json({ error: "Bestillingen finnes ikke." }, { status: 404 });
-    return Response.json({ booking });
+    let proposalSent = false;
+    if (input.sendProposal) {
+      try {
+        proposalSent = await sendTimeProposal(booking);
+      } catch (error) {
+        console.error("Booking proposal email failed", error);
+      }
+    }
+    return Response.json({ booking, proposalSent, warning: input.sendProposal && !proposalSent ? "Tidspunktet ble lagret, men e-posten kunne ikke sendes. Kontroller Resend-oppsettet." : undefined });
   } catch {
     return Response.json({ error: "Ugyldig oppdatering." }, { status: 400 });
   }

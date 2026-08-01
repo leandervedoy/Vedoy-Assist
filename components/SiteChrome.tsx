@@ -16,13 +16,13 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     courses: "Kurs", book: "Bestill IT-hjelp", large: "Stor tekst",
     theme: dark ? "Bytt til lys visning" : "Bytt til mørk visning",
     language: "Bytt til engelsk", tagline: "Teknologihjelp, forklart enkelt.",
-    privacy: "Personvern", terms: "Vilkår", contact: "Kontakt", bookShort: "Bestill hjelp",
+    privacy: "Personvern", terms: "Vilkår", contact: "Kontakt", bookShort: "Bestill hjelp", admin: "Admin",
   } : {
     skip: "Skip to content", home: "Home", help: "Get help", guides: "Simple guides",
     courses: "Courses", book: "Book IT help", large: "Large text",
     theme: dark ? "Switch to light mode" : "Switch to dark mode",
     language: "Switch to Norwegian", tagline: "Technology help, explained simply.",
-    privacy: "Privacy", terms: "Terms", contact: "Contact", bookShort: "Book help",
+    privacy: "Privacy", terms: "Terms", contact: "Contact", bookShort: "Book help", admin: "Admin",
   };
 
   useEffect(() => {
@@ -95,6 +95,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/terms">{text.terms}</Link>
             <Link href="/contact">{text.contact}</Link>
             <Link href={BOOKING_URL}>{text.bookShort}</Link>
+            <Link href="/admin">{text.admin}</Link>
           </nav>
         </div>
       </footer>
