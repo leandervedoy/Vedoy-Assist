@@ -161,6 +161,15 @@ export function BookingAdmin() {
   const appointmentsForDay = (date: Date) => calendarAppointments.filter(item => bookingDay(item) === dayKey(date));
   const unavailableForDay = (date: Date) => unavailability.filter(item => item.unavailable_date === dayKey(date) && (calendarStaffId === "all" || item.staff_member_id === calendarStaffId));
   const busyStaffForDay = (date: Date) => Array.from(new Set(appointmentsForDay(date).map(item => item.staff_member_id).filter(Boolean)));
+  const visibleCalendarStaff = staff.filter(member => member.active && (calendarStaffId === "all" || member.id === calendarStaffId));
+  const staffAvailabilityForDay = (date: Date) => {
+    const busyStaffIds = new Set(busyStaffForDay(date));
+    const unavailableStaffIds = new Set(unavailableForDay(date).map(item => item.staff_member_id));
+    return visibleCalendarStaff.map(member => ({
+      member,
+      state: unavailableStaffIds.has(member.id) ? "unavailable" : busyStaffIds.has(member.id) ? "busy" : "available",
+    }));
+  };
   const selectedEmployeeBookings = selectedDate && availabilityStaffId ? calendarAppointments.filter(item => item.staff_member_id === availabilityStaffId && bookingDay(item) === selectedDate) : [];
   const selectedStaffUnavailable = Boolean(selectedDate && availabilityStaffId && unavailability.some(item => item.staff_member_id === availabilityStaffId && item.unavailable_date === selectedDate));
   const monthTitle = calendarMonth.toLocaleDateString("nb-NO", { month: "long", year: "numeric" });
@@ -175,11 +184,28 @@ export function BookingAdmin() {
 
     <section className="vedoy-calendar" aria-label="Vedøy teamkalender">
       <div className="vedoy-calendar-head"><div><span className="eyebrow">Teamets plan</span><h2>{monthTitle}</h2></div><div className="calendar-controls"><label>Vis ansatt<select value={calendarStaffId} onChange={event => { setCalendarStaffId(event.target.value); if (event.target.value !== "all") setAvailabilityStaffId(event.target.value); }}><option value="all">Alle ansatte</option>{staff.filter(item => item.active).map(member => <option value={member.id} key={member.id}>{member.name}</option>)}</select></label><div className="calendar-nav"><button aria-label="Forrige måned" onClick={() => moveCalendar(-1)}><ChevronLeft size={18} /></button><button onClick={showCurrentMonth}>I dag</button><button aria-label="Neste måned" onClick={() => moveCalendar(1)}><ChevronRight size={18} /></button></div></div></div>
-      <div className="staff-legend">{staff.filter(item => item.active).map(member => <span key={member.id}><i style={{ background: member.color }} />{member.name}</span>)}</div>
+      <div className="staff-legend"><span className="staff-legend-label">Ansattfarger:</span>{staff.filter(item => item.active).map(member => <span key={member.id}><i style={{ background: member.color }} />{member.name}</span>)}<span className="staff-legend-status available">Ledig</span><span className="staff-legend-status busy">Opptatt</span><span className="staff-legend-status unavailable">Ikke ledig</span></div>
       {selectedDate && <div className="calendar-availability-panel"><div><Ban size={19} /><span><b>{selectedDate}</b><small>{selectedEmployeeBookings.length ? `${selectedEmployeeBookings.length} aktiv booking for valgt ansatt. Bookingen må flyttes eller avlyses for å frigjøre tiden.` : "Velg ansatt og bestem om dagen kan bestilles."}</small></span></div><select aria-label="Ansatt for tilgjengelighet" value={availabilityStaffId} onChange={event => setAvailabilityStaffId(event.target.value)}><option value="">Velg ansatt</option>{staff.filter(item => item.active).map(member => <option value={member.id} key={member.id}>{member.name}</option>)}</select><button className={selectedStaffUnavailable ? "make-available" : "make-unavailable"} disabled={loading || !availabilityStaffId} onClick={() => setConfirmAvailabilityChange(true)}>{selectedStaffUnavailable ? selectedEmployeeBookings.length ? "Fjern manuell blokkering" : "Gjør tilgjengelig" : "Marker utilgjengelig"}</button></div>}
       <div key={`${calendarMonth.getFullYear()}-${calendarMonth.getMonth()}`} className={`calendar-month-surface ${calendarMotion}`}>
         <div className="calendar-weekdays">{weekdays.map(day => <span key={day}>{day}</span>)}</div>
-        <div className="calendar-grid">{calendarCells.map((date, index) => { if (!date) return <div className="calendar-day blank" key={`blank-${index}`} />; const dayBookings = appointmentsForDay(date); const blocked = unavailableForDay(date); const busyCount = busyStaffForDay(date).length; return <button type="button" className={`calendar-day ${dayKey(date) === dayKey(new Date()) ? "today" : ""} ${dayKey(date) === selectedDate ? "selected" : ""} ${blocked.length ? "has-unavailability" : ""} ${busyCount ? "has-bookings" : ""}`} onClick={() => selectCalendarDate(date)} key={dayKey(date)}><span className="calendar-day-number"><b>{date.getDate()}</b><span className="calendar-day-badges">{busyCount > 0 && <i className="busy"><Clock3 size={11} /> {busyCount} opptatt</i>}{blocked.length > 0 && <i className="blocked"><Ban size={11} /> Ikke ledig</i>}</span></span>{blocked.map(item => <span className="calendar-unavailable" style={{ borderLeftColor: item.staff_color || "#9a5555" }} key={item.id}><strong>Utilgjengelig</strong> · {item.staff_name}</span>)}{dayBookings.map(item => <span className={`calendar-event ${item.status}`} style={{ borderLeftColor: item.staff_color || "#9aa69a" }} title={`${item.staff_name || "Ikke fordelt"} · ${item.name}`} key={item.id}>{item.status === "requested" ? "Forespørsel" : item.status === "proposed" ? "Forslag" : item.appointment_at ? new Date(item.appointment_at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : "Bekreftet"} · {item.staff_name || "Ikke fordelt"}</span>)}</button>; })}</div>
+        <div className="calendar-grid">{calendarCells.map((date, index) => {
+          if (!date) return <div className="calendar-day blank" key={`blank-${index}`} />;
+          const dayBookings = appointmentsForDay(date);
+          const blocked = unavailableForDay(date);
+          const busyCount = busyStaffForDay(date).length;
+          const availability = staffAvailabilityForDay(date);
+          const availableCount = availability.filter(item => item.state === "available").length;
+          const dayLabel = availability.length
+            ? availability.map(({ member, state }) => `${member.name}: ${state === "available" ? "ledig" : state === "busy" ? "opptatt" : "ikke ledig"}`).join(", ")
+            : "Ingen aktive ansatte er lagt til ennå.";
+
+          return <button type="button" aria-label={`${date.toLocaleDateString("nb-NO")}. ${dayLabel}`} className={`calendar-day ${dayKey(date) === dayKey(new Date()) ? "today" : ""} ${dayKey(date) === selectedDate ? "selected" : ""} ${blocked.length ? "has-unavailability" : ""} ${busyCount ? "has-bookings" : ""} ${availableCount ? "has-open-slots" : ""}`} onClick={() => selectCalendarDate(date)} key={dayKey(date)}>
+            <span className="calendar-day-number"><b>{date.getDate()}</b><span className="calendar-day-badges">{availableCount > 0 && <i className="available">{availableCount} ledig</i>}{busyCount > 0 && <i className="busy"><Clock3 size={11} /> {busyCount} opptatt</i>}{blocked.length > 0 && <i className="blocked"><Ban size={11} /> Ikke ledig</i>}</span></span>
+            {availability.length > 0 && <span className="calendar-staff-statuses">{availability.map(({ member, state }) => <span className={`calendar-staff-status ${state}`} key={member.id} title={`${member.name}: ${state === "available" ? "ledig" : state === "busy" ? "opptatt" : "ikke ledig"}`}><i style={{ backgroundColor: member.color }} />{member.name}<b>{state === "available" ? "Ledig" : state === "busy" ? "Opptatt" : "Ikke ledig"}</b></span>)}</span>}
+            {blocked.map(item => <span className="calendar-unavailable" style={{ borderLeftColor: item.staff_color || "#9a5555" }} key={item.id}><strong>Utilgjengelig</strong> · {item.staff_name}</span>)}
+            {dayBookings.map(item => <span className={`calendar-event ${item.status}`} style={{ borderLeftColor: item.staff_color || "#9aa69a" }} title={`${item.staff_name || "Ikke fordelt"} · ${item.name}`} key={item.id}>{item.status === "requested" ? "Forespørsel" : item.status === "proposed" ? "Forslag" : item.appointment_at ? new Date(item.appointment_at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : "Bekreftet"} · {item.staff_name || "Ikke fordelt"}</span>)}
+          </button>;
+        })}</div>
       </div>
       <p className="calendar-note"><b>Blå = opptatt med booking.</b> Rød = manuelt utilgjengelig. Gult = tidsforslag. Grønt = bekreftet. Klikk på en dato for å endre manuell tilgjengelighet.</p>
     </section>
