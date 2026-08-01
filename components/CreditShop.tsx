@@ -19,11 +19,12 @@ export function CreditShop() {
   const [notice, setNotice] = useState("");
   const [visitorId, setVisitorId] = useState("");
   const [balance, setBalance] = useState<{ freeRemaining: number; credits: number; persistent: boolean; paymentsLive: boolean } | null>(null);
+  const [balanceState, setBalanceState] = useState<"loading" | "ready" | "unavailable">("loading");
   useEffect(() => {
     const key = "vedi-visitor-id";
     const saved = localStorage.getItem(key) || crypto.randomUUID();
     localStorage.setItem(key, saved); setVisitorId(saved);
-    const load = () => fetch(`/api/billing/status?visitorId=${saved}`).then(response => response.ok ? response.json() : null).then(setBalance).catch(() => setBalance(null));
+    const load = () => { setBalanceState("loading"); return fetch(`/api/billing/status?visitorId=${saved}`).then(async response => { if (!response.ok) throw new Error("Balance unavailable"); return response.json(); }).then(result => { setBalance(result); setBalanceState("ready"); }).catch(() => { setBalance(null); setBalanceState("unavailable"); }); };
     load();
     const params = new URLSearchParams(location.search);
     if (params.get("success")) { setNotice("Takk! Betalingen er mottatt. Poengene oppdateres straks."); window.setTimeout(load, 1800); }
@@ -51,6 +52,8 @@ export function CreditShop() {
     <span className="eyebrow"><Sparkles size={15} /> Vedi-poeng</span>
     <h1>Mer hjelp, når du trenger det.</h1>
     <p>Du får 10 gratis spørsmål hver dag. Kjøp en poengpakke uten binding, eller spar mer med et abonnement.</p>
+    {balanceState === "loading" && <div className="service-state loading"><span className="state-spinner" />Henter saldoen din …</div>}
+    {balanceState === "unavailable" && <div className="service-state unavailable"><b>Saldoen kan ikke hentes akkurat nå.</b><span>Ingen tall vises før forbindelsen til databasen er tilbake. Prøv å laste siden på nytt, eller se <a href="/status">driftsstatus</a>.</span></div>}
     {balance && !balance.paymentsLive && <div className="demo-banner"><b>Demomodus</b><span>Stripe er ikke konfigurert. Knappene legger til testpoeng uten betaling.</span></div>}
     {balance && <div className="credit-balance"><b>{balance.credits} Vedi-poeng</b><span>{balance.freeRemaining} av 10 gratis spørsmål igjen i dag</span>{!balance.persistent && <small>Supabase må kobles til før kjøpte poeng kan lagres permanent.</small>}</div>}
     {notice && <p className="credit-notice">{notice}</p>}
