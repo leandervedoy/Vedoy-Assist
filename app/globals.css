@@ -385,6 +385,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 @keyframes offer-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @media(max-width:700px){.question-overview{grid-template-columns:auto 1fr}.question-reset{grid-column:1/-1;max-width:none;padding-top:10px;border-top:1px solid var(--line)}.rescue-offer{grid-template-columns:auto 1fr}.rescue-offer button,.rescue-offer>small{grid-column:1/-1}.rescue-offer button{width:100%}}
 
+.login-message>span{display:grid;gap:3px;text-align:left}.login-message>span>b{font-size:.82rem}.login-message>span>small{opacity:.8;font-size:.66rem;font-weight:650}.login-message>svg{flex:none}.account-success{display:flex;align-items:center;gap:11px;margin-bottom:22px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--primary) 45%,var(--line));border-radius:14px;background:var(--soft);color:var(--primary-dark);animation:auth-enter .35s ease both}.account-success>span{display:grid;gap:2px;font-size:.73rem}.account-success b{font-size:.88rem}.signed-in-link{display:inline-flex!important;align-items:center;gap:6px!important;color:var(--primary-dark)!important;font-weight:850!important}.signed-in-dot{width:8px;height:8px;border-radius:50%;background:#4aa25c;box-shadow:0 0 0 4px rgba(74,162,92,.13)}
+
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}

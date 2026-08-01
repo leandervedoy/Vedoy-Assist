@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CheckCircle2, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, ShieldCheck, UserPlus } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { authErrorMessage } from "@/lib/authMessages";
 
 type Mode = "login" | "register" | "forgot";
 
@@ -16,6 +17,7 @@ export function VedoyLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [registeredEmail, setRegisteredEmail] = useState("");
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export function VedoyLogin() {
     if (error) { setState("error"); setMessage("Innloggingslenken var ugyldig eller utløpt. Prøv igjen."); }
   }, []);
 
-  function switchMode(next: Mode) { setMode(next); setState("idle"); setMessage(""); setPassword(""); }
+  function switchMode(next: Mode) { setMode(next); setState("idle"); setMessage(""); setRegisteredEmail(""); setPassword(""); }
 
   async function submit(event: FormEvent) {
     event.preventDefault(); const supabase = supabaseBrowser();
@@ -38,10 +40,11 @@ export function VedoyLogin() {
         setState("sent"); setMessage("Vi har sendt en sikker lenke for å lage et nytt passord."); return;
       }
       if (mode === "register") {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name.trim() }, emailRedirectTo: `${location.origin}/auth/callback?next=/account` } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name.trim() }, emailRedirectTo: `${location.origin}/auth/callback?next=/account?verified=1` } });
         if (error) throw error;
-        if (data.session) location.assign("/account");
-        else { setState("sent"); setMessage("Kontoen er opprettet. Bekreft e-posten din for å logge inn."); }
+        if (!data.user || data.user.identities?.length === 0) { setState("error"); setMessage("Denne e-postadressen er allerede registrert. Logg inn eller velg Glemt passord."); return; }
+        if (data.session) location.assign("/account?welcome=1");
+        else { setRegisteredEmail(email); setState("sent"); setMessage("Kontoen er registrert. Bekreft e-posten for å aktivere innloggingen."); }
         return;
       }
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -50,10 +53,10 @@ export function VedoyLogin() {
       if (!remember) sessionStorage.setItem("vedoy-session-active", "true");
       const requestedNext = new URLSearchParams(location.search).get("next");
       const safeNext = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/account";
-      location.assign(safeNext);
+      location.assign(safeNext === "/account" ? "/account?login=1" : safeNext);
     } catch (error) {
       setState("error");
-      setMessage(error instanceof Error && /invalid login/i.test(error.message) ? "Feil e-post eller passord." : error instanceof Error && /already registered/i.test(error.message) ? "Denne e-posten er allerede registrert." : "Noe gikk galt. Kontroller opplysningene og prøv igjen.");
+      setMessage(authErrorMessage(error instanceof Error ? error.message : "unknown"));
     } finally { setState(current => current === "sending" ? "idle" : current); }
   }
 
@@ -72,7 +75,7 @@ export function VedoyLogin() {
       <button className="auth-submit" disabled={!configured || state === "sending"}>{state === "sending" ? <LoaderCircle className="spin" size={17} /> : mode === "register" ? <UserPlus size={17} /> : <ShieldCheck size={17} />}{state === "sending" ? "Vennligst vent …" : mode === "register" ? "Opprett konto" : mode === "forgot" ? "Send tilbakestillingslenke" : "Logg inn"}</button>
     </form>
     {mode === "forgot" && <button className="auth-back" onClick={() => switchMode("login")}>Tilbake til innlogging</button>}
-    {message && <p className={`login-message ${state}`} role="status">{state === "sent" && <CheckCircle2 size={17} />}{message}</p>}
+    {message && <div className={`login-message ${state}`} role="status">{state === "sent" && <CheckCircle2 size={20} />}<span><b>{state === "sent" ? "Registrering fullført" : "Kunne ikke logge inn"}</b>{message}{registeredEmail && <small>Sendt til {registeredEmail}. Sjekk også søppelpost.</small>}</span></div>}
     <small>Ved å fortsette godtar du <Link href="/terms">vilkårene</Link> og <Link href="/privacy">personvernerklæringen</Link>.</small>
   </section></main>;
 }

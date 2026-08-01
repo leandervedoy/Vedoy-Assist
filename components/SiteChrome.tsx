@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Languages, LogIn, Menu, Moon, Sun, Type, X } from "lucide-react";
+import { Languages, LogIn, Menu, Moon, Sun, Type, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthRedirectFallback } from "@/components/AuthRedirectFallback";
 import { SessionModeGuard } from "@/components/SessionModeGuard";
+import { supabaseBrowser } from "@/lib/supabase/client";
 
 const BOOKING_URL = "/booking";
 
@@ -14,24 +15,33 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const [large, setLarge] = useState(false);
   const [locale, setLocale] = useState<"nb" | "en">("nb");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const text = locale === "nb" ? {
     skip: "Hopp til innhold", home: "Hjem", help: "Få hjelp", guides: "Enkle guider",
     courses: "Kurs", blog: "Blogg", book: "Bestill IT-hjelp", large: "Stor tekst",
     theme: dark ? "Bytt til lys visning" : "Bytt til mørk visning",
     language: "Bytt til engelsk", tagline: "Teknologihjelp, forklart enkelt.",
-    privacy: "Personvern", terms: "Vilkår", contact: "Kontakt", bookShort: "Bestill hjelp", admin: "Admin", status: "Status", login: "Logg inn",
+    privacy: "Personvern", terms: "Vilkår", contact: "Kontakt", bookShort: "Bestill hjelp", admin: "Admin", status: "Status", login: "Logg inn", account: "Logget inn",
   } : {
     skip: "Skip to content", home: "Home", help: "Get help", guides: "Simple guides",
     courses: "Courses", blog: "Blog", book: "Book IT help", large: "Large text",
     theme: dark ? "Switch to light mode" : "Switch to dark mode",
     language: "Switch to Norwegian", tagline: "Technology help, explained simply.",
-    privacy: "Privacy", terms: "Terms", contact: "Contact", bookShort: "Book help", admin: "Admin", status: "Status", login: "Sign in",
+    privacy: "Privacy", terms: "Terms", contact: "Contact", bookShort: "Book help", admin: "Admin", status: "Status", login: "Sign in", account: "Signed in",
   };
 
   useEffect(() => {
     setDark(localStorage.theme === "dark");
     setLarge(localStorage.largeText === "true");
     setLocale(localStorage.getItem("vedoy-locale") === "en" ? "en" : "nb");
+  }, []);
+
+  useEffect(() => {
+    const supabase = supabaseBrowser();
+    if (!supabase) return;
+    void supabase.auth.getUser().then(({ data }) => setSignedIn(Boolean(data.user)));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session?.user)));
+    return () => data.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -76,7 +86,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/blog">{text.blog}</Link>
             <Link href="/credits">Spørsmål</Link>
             <Link href={BOOKING_URL}>{text.book}</Link>
-            <Link href="/login">{text.login}</Link>
+            <Link className={signedIn ? "signed-in-link" : ""} href={signedIn ? "/account" : "/login"}>{signedIn && <span className="signed-in-dot" />}{signedIn ? text.account : text.login}</Link>
           </nav>
           <div className="tools">
             <button className="icon-button" onClick={() => setLarge(!large)} aria-pressed={large} title={text.large}><Type size={18} /></button>
@@ -96,7 +106,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <Link href="/blog" onClick={() => setMenuOpen(false)}>{text.blog}</Link>
           <Link href="/credits" onClick={() => setMenuOpen(false)}>Spørsmål</Link>
           <Link href={BOOKING_URL} onClick={() => setMenuOpen(false)}>{text.book}</Link>
-          <Link href="/login" onClick={() => setMenuOpen(false)}>{text.login}</Link>
+          <Link className={signedIn ? "signed-in-link" : ""} href={signedIn ? "/account" : "/login"} onClick={() => setMenuOpen(false)}>{signedIn ? <UserRound size={16} /> : <LogIn size={16} />}{signedIn ? text.account : text.login}</Link>
         </nav>
       </header>
       {children}
@@ -111,7 +121,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/contact">{text.contact}</Link>
             <Link href={BOOKING_URL}>{text.bookShort}</Link>
             <Link href="/status">{text.status}</Link>
-            <Link href="/login"><LogIn size={14} /> {text.login}</Link>
+            <Link className={signedIn ? "signed-in-link" : ""} href={signedIn ? "/account" : "/login"}>{signedIn ? <UserRound size={14} /> : <LogIn size={14} />} {signedIn ? text.account : text.login}</Link>
             <Link href="/admin">{text.admin}</Link>
           </nav>
         </div>
