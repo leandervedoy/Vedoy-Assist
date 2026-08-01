@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock3, Coffee, House, MapPin, MonitorUp, PhoneCall, ShieldCheck, UserRoundCheck } from "lucide-react";
+import { BookingAvailabilityCalendar } from "@/components/BookingAvailabilityCalendar";
+import { AlertTriangle, ArrowRight, CheckCircle2, Clock3, Coffee, House, MapPin, MonitorUp, PhoneCall, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Locale = "nb" | "en";
@@ -165,7 +166,8 @@ export function BookingForm() {
             <label>{text.name}<input name="name" autoComplete="name" required minLength={2} maxLength={80} /></label>
             <label>{text.phone}<input name="phone" type="tel" autoComplete="tel" required minLength={6} maxLength={30} /></label>
             <label className="wide">{text.email}<input name="email" type="email" autoComplete="email" required maxLength={160} /></label>
-            <label><span><CalendarDays size={16} /> {text.date}</span><input name="preferredDate" type="date" min={dateRange.min} max={dateRange.max} value={preferredDate} onChange={event => void loadAvailability(event.target.value)} required /></label>
+            <input name="preferredDate" type="hidden" value={preferredDate} required />
+            <div className="wide"><BookingAvailabilityCalendar locale={locale} minDate={dateRange.min} maxDate={dateRange.max} value={preferredDate} onChange={date => void loadAvailability(date)} /></div>
             <label><span><Clock3 size={16} /> {text.time}</span><select name="timeWindow" required><option value="morning">{text.times.morning}</option><option value="day">{text.times.day}</option><option value="evening">{text.times.evening}</option></select></label>
             {preferredDate && <label className="wide booking-staff-field"><span><UserRoundCheck size={16} /> {text.staff}</span>{staffLoading ? <small className="booking-availability-loading">{text.loadingStaff}</small> : staffLoaded && availableStaff.length === 0 ? <small className="booking-no-staff"><AlertTriangle size={17} /> {text.noStaff}</small> : <><select name="staffMemberId"><option value="">{text.noPreference}</option>{availableStaff.map(member => <option value={member.id} key={member.id}>{member.name} · {member.role}</option>)}</select>{staffLoaded && <small className="booking-availability-count"><CheckCircle2 size={14} /> {availableStaff.length} {locale === "nb" ? availableStaff.length === 1 ? "ansatt er ledig denne dagen" : "ansatte er ledige denne dagen" : availableStaff.length === 1 ? "staff member is available this day" : "staff members are available this day"}</small>}</>}</label>}
             {service === "home" && <label className="wide"><span><MapPin size={16} /> {text.address}</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={220} /></label>}
