@@ -385,7 +385,7 @@ export function AssistApp() {
       <section className="container help-band">
         <div className="human-icon"><MonitorSmartphone size={26} /></div>
         <div><span className="help-label">{t.personal}</span><h2>{t.human}</h2><p>{t.humanText}</p></div>
-        <a className="cta" href="https://vedoy.com">{t.book}<ChevronRight size={18} /></a>
+        <a className="cta" href="/booking">{t.book}<ChevronRight size={18} /></a>
       </section>
     </main>
   );

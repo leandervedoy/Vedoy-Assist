@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Languages, Moon, Sun, Type } from "lucide-react";
 import { useEffect, useState } from "react";
 
-const BOOKING_URL = "https://vedoy.com";
+const BOOKING_URL = "/booking";
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const [dark, setDark] = useState(false);
@@ -69,7 +69,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/#tema">{text.guides}</Link>
             <Link href="/courses">{text.courses}</Link>
             <Link href="/credits">Vedi-poeng</Link>
-            <a href={BOOKING_URL}>{text.book}</a>
+            <Link href={BOOKING_URL}>{text.book}</Link>
           </nav>
           <nav className="mobile-main-nav" aria-label={locale === "nb" ? "Hurtigmeny" : "Quick menu"}>
             <Link href="/">{text.home}</Link>
@@ -94,7 +94,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/privacy">{text.privacy}</Link>
             <Link href="/terms">{text.terms}</Link>
             <Link href="/contact">{text.contact}</Link>
-            <a href={BOOKING_URL}>{text.bookShort}</a>
+            <Link href={BOOKING_URL}>{text.bookShort}</Link>
           </nav>
         </div>
       </footer>

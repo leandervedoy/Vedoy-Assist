@@ -43,12 +43,13 @@ Uten API-nøkkel kan du fremdeles se og teste designet, men AI-chatten svarer at
 - `app/privacy`, `app/terms`, `app/contact`, `app/booking`: støttesider.
 - `public`: Vedøy-logoer og bilder.
 - `tests`: automatiske tester.
+- `app/booking/admin`: intern bestillingsoversikt beskyttet med admin-kode.
 
 ## Viktige funksjonsgrenser
 
 - Historikk lagres bare i den aktuelle nettleseren med `localStorage`. Den synkroniseres ikke mellom enheter.
 - Rate limiting er minnebasert og passer én server. I produksjon med flere servere bør du bruke Redis, Upstash eller tilsvarende.
-- Booking-skjemaet er en trygg demo og sender ikke persondata. Koble det til ditt valgte bookingsystem før lansering.
+- Bestillinger lagres i PostgreSQL når `DATABASE_URL` er konfigurert. Kjør `sql/003_human_help_bookings.sql` i Supabase SQL Editor før lansering. Med Resend-variablene i `.env.example` får Vedøy også e-postvarsel.
 - Tale-til-tekst bruker nettleserens innebygde støtte og virker derfor ikke likt i alle nettlesere.
 - Opplastede bilder sendes sammen med siste spørsmål for bildeanalyse. Maksgrensen i brukergrensesnittet er 4 MB.
 - Admin er gjort klar arkitekturmessig gjennom separate serverruter og valideringslag, men innlogging og database er ikke aktivert uten en valgt leverandør.
@@ -78,3 +79,7 @@ Standardmodellen leses fra `OPENAI_MODEL`. Prosjektet bruker `gpt-5.6-sol` som n
 ## Vedøy Academy og SQL
 
 Kursoppsett støtter synlighet for **Alle**, **Privat** og **Grupper**. Den utvidbare PostgreSQL-modellen ligger i `sql/001_vedoy_academy.sql`; se [SQL_SETUP.md](SQL_SETUP.md) for Supabase/Vercel-oppsett. `DATABASE_URL` og `ADMIN_API_TOKEN` må være server-hemmeligheter i Vercel.
+
+## Bestilling av menneskelig hjelp
+
+Kjør `sql/003_human_help_bookings.sql` i Supabase SQL Editor. Legg deretter `DATABASE_URL` og en lang tilfeldig `ADMIN_API_TOKEN` i Vercel. Adminoversikten finnes på `/booking/admin`. E-postvarsel er valgfritt og krever `RESEND_API_KEY`, `BOOKING_FROM_EMAIL` og `BOOKING_NOTIFY_EMAIL`.
