@@ -123,11 +123,20 @@ export async function listAvailableStaff(date: string) {
         select 1 from staff_unavailability u
         where u.staff_member_id = s.id and u.unavailable_date = ${date}
       )
+      and not exists (
+        select 1 from human_help_bookings b
+        where b.staff_member_id = s.id
+          and b.status in ('requested', 'proposed', 'confirmed')
+          and (
+            (b.appointment_at is not null and (b.appointment_at at time zone 'Europe/Oslo')::date = ${date})
+            or (b.appointment_at is null and b.preferred_date = ${date})
+          )
+      )
     order by s.name asc
   `;
 }
 
-export async function isStaffAvailable(staffMemberId: string, date: string) {
+export async function isStaffAvailable(staffMemberId: string, date: string, excludeBookingId?: string) {
   const [row] = await db()<Array<{ available: boolean }>>`
     select exists (
       select 1 from staff_members s
@@ -137,9 +146,26 @@ export async function isStaffAvailable(staffMemberId: string, date: string) {
           select 1 from staff_unavailability u
           where u.staff_member_id = s.id and u.unavailable_date = ${date}
         )
+        and not exists (
+          select 1 from human_help_bookings b
+          where b.staff_member_id = s.id
+            and b.status in ('requested', 'proposed', 'confirmed')
+            and (${excludeBookingId || null}::uuid is null or b.id <> ${excludeBookingId || null}::uuid)
+            and (
+              (b.appointment_at is not null and (b.appointment_at at time zone 'Europe/Oslo')::date = ${date})
+              or (b.appointment_at is null and b.preferred_date = ${date})
+            )
+        )
     ) as available
   `;
   return Boolean(row?.available);
+}
+
+export async function findHumanBooking(id: string) {
+  const [booking] = await db()<HumanBooking[]>`
+    select * from human_help_bookings where id = ${id}
+  `;
+  return booking;
 }
 
 export async function listStaffUnavailability() {

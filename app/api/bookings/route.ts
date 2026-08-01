@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { bookingSchema, bookingStatuses, checkBookingRateLimit, createBookingReference, validateBookingDate } from "@/lib/bookings";
-import { createHumanBooking, isStaffAvailable, listHumanBookings, listStaffMembers, listStaffUnavailability, updateHumanBooking } from "@/lib/bookingRepository";
+import { createHumanBooking, findHumanBooking, isStaffAvailable, listHumanBookings, listStaffMembers, listStaffUnavailability, updateHumanBooking } from "@/lib/bookingRepository";
 import { databaseConfigured } from "@/lib/db";
 
 const updateSchema = z.object({
@@ -51,6 +51,17 @@ function appointmentText(value: string, locale: "nb" | "en") {
     timeStyle: "short",
     timeZone: "Europe/Oslo",
   }).format(new Date(value));
+}
+
+function osloDate(value: string) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Oslo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(value));
+  const part = (type: string) => parts.find(item => item.type === type)?.value || "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 async function sendTimeProposal(booking: Awaited<ReturnType<typeof updateHumanBooking>>) {
@@ -131,8 +142,15 @@ export async function PATCH(request: Request) {
     if (input.sendProposal && (!input.appointmentAt || input.status !== "proposed" || !input.staffMemberId)) {
       return Response.json({ error: "Velg et tidspunkt før du sender forslaget." }, { status: 400 });
     }
+    const existing = await findHumanBooking(input.id);
+    if (!existing) return Response.json({ error: "Bestillingen finnes ikke." }, { status: 404 });
+    if (input.staffMemberId && ["requested", "proposed", "confirmed"].includes(input.status)) {
+      const assignmentDate = input.appointmentAt ? osloDate(input.appointmentAt) : existing.preferred_date;
+      if (!await isStaffAvailable(input.staffMemberId, assignmentDate, input.id)) {
+        return Response.json({ error: "Den ansatte er ikke tilgjengelig denne dagen. Velg en annen ansatt eller flytt tidspunktet." }, { status: 409 });
+      }
+    }
     const booking = await updateHumanBooking(input.id, input.status, input.appointmentAt, input.adminNotes, input.staffMemberId);
-    if (!booking) return Response.json({ error: "Bestillingen finnes ikke." }, { status: 404 });
     let proposalSent = false;
     if (input.sendProposal) {
       try {
