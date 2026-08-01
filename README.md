@@ -50,6 +50,7 @@ Uten API-nøkkel kan du fremdeles se og teste designet, men AI-chatten svarer at
 - Historikk lagres bare i den aktuelle nettleseren med `localStorage`. Den synkroniseres ikke mellom enheter.
 - Rate limiting er minnebasert og passer én server. I produksjon med flere servere bør du bruke Redis, Upstash eller tilsvarende.
 - Bestillinger lagres i PostgreSQL når `DATABASE_URL` er konfigurert. Kjør `sql/003_human_help_bookings.sql` i Supabase SQL Editor før lansering. Med Resend-variablene i `.env.example` får Vedøy også e-postvarsel.
+- Spørsmålssystemet krever `sql/002_vedi_billing.sql`. Kjør også `sql/008_question_offer.sql` for det transparente, tilfeldige tilbudet på 10 spørsmål for 5 kr. Tilbudsvalget lagres én gang per bruker per dag og kan ikke rulles på nytt ved å oppdatere siden.
 - Tale-til-tekst bruker nettleserens innebygde støtte og virker derfor ikke likt i alle nettlesere.
 - Opplastede bilder sendes sammen med siste spørsmål for bildeanalyse. Maksgrensen i brukergrensesnittet er 4 MB.
 - Admin er gjort klar arkitekturmessig gjennom separate serverruter og valideringslag, men innlogging og database er ikke aktivert uten en valgt leverandør.

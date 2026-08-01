@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { chatSchema, checkRateLimit, systemPrompt } from "@/lib/chat";
-import { claimVediAnswer } from "@/lib/usage";
+import { claimVediAnswer, refundVediAnswer } from "@/lib/usage";
 
 export const runtime = "nodejs";
 
@@ -12,16 +12,18 @@ export async function POST(request: Request) {
   let parsed;
   try { parsed = chatSchema.parse(await request.json()); }
   catch { return Response.json({ error: "Meldingen eller bildet er ugyldig." }, { status: 400 }); }
-  const visitorId = request.headers.get("x-vedi-visitor-id");
-  if (!visitorId || !/^[0-9a-f-]{36}$/i.test(visitorId) || !(await claimVediAnswer(visitorId))) {
-    return Response.json({ error: parsed.locale === "nb" ? "Du har brukt dagens 10 gratis spørsmål. Kjøp flere spørsmål for å fortsette." : "You have used today’s 10 free questions. Buy more questions to continue." }, { status: 402 });
-  }
   if (!process.env.OPENAI_API_KEY) {
     return Response.json({
       error: parsed.locale === "nb"
         ? "AI-tjenesten er ikke konfigurert ennå."
         : "The AI service has not been configured yet.",
     }, { status: 503 });
+  }
+  const visitorId = request.headers.get("x-vedi-visitor-id");
+  if (!visitorId || !/^[0-9a-f-]{36}$/i.test(visitorId)) return Response.json({ error: "Ugyldig brukerøkt." }, { status: 400 });
+  const claim = await claimVediAnswer(visitorId);
+  if (!claim) {
+    return Response.json({ error: parsed.locale === "nb" ? "Du har brukt dagens 10 gratis spørsmål. [Se priser eller sjekk om du har fått et påfyllingstilbud](/credits)." : "You have used today’s 10 free questions. [See prices or check for a refill offer](/credits)." }, { status: 402 });
   }
 
   const latest = parsed.messages[parsed.messages.length - 1];
@@ -35,13 +37,15 @@ export async function POST(request: Request) {
     const stream = await openai.responses.create({ model: process.env.OPENAI_MODEL || "gpt-5.6-sol", instructions: systemPrompt(parsed.locale), input, stream: true, store: false });
     const encoder = new TextEncoder();
     const body = new ReadableStream({ async start(controller) {
+      let emitted = false;
       try {
-        for await (const event of stream) if (event.type === "response.output_text.delta") controller.enqueue(encoder.encode(event.delta));
-      } catch { controller.enqueue(encoder.encode(parsed.locale === "nb" ? "\nBeklager, forbindelsen ble avbrutt." : "\nSorry, the connection was interrupted.")); }
+        for await (const event of stream) if (event.type === "response.output_text.delta") { emitted = true; controller.enqueue(encoder.encode(event.delta)); }
+      } catch { if (!emitted) await refundVediAnswer(visitorId, claim); controller.enqueue(encoder.encode(parsed.locale === "nb" ? "\nBeklager, forbindelsen ble avbrutt." : "\nSorry, the connection was interrupted.")); }
       finally { controller.close(); }
     }});
     return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
   } catch (error) {
+    await refundVediAnswer(visitorId, claim);
     console.error("OpenAI request failed", error instanceof Error ? error.message : "unknown");
     return Response.json({ error: parsed.locale === "nb" ? "Vedi kunne ikke svare akkurat nå." : "Vedi could not answer right now." }, { status: 502 });
   }

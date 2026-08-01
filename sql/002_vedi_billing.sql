@@ -28,3 +28,9 @@ create table vedi_subscriptions (
   current_period_end timestamptz,
   updated_at timestamptz not null default now()
 );
+
+-- Billing data is only accessed by trusted server routes through DATABASE_URL.
+alter table vedi_chat_usage enable row level security;
+alter table vedi_credit_balances enable row level security;
+alter table vedi_credit_ledger enable row level security;
+alter table vedi_subscriptions enable row level security;
