@@ -74,8 +74,10 @@ export function BookingForm() {
   const [dateRange, setDateRange] = useState({ min: "", max: "" });
   const [preferredDate, setPreferredDate] = useState("");
   const [availableStaff, setAvailableStaff] = useState<StaffOption[]>([]);
-  const [staffLoading, setStaffLoading] = useState(false);
-  const [staffLoaded, setStaffLoaded] = useState(false);
+  const [staffResult, setStaffResult] = useState<{ date: string; ok: boolean }>();
+  const staffLoading = preferredDate !== "" && staffResult?.date !== preferredDate;
+  const staffLoaded = !staffLoading && staffResult?.date === preferredDate && staffResult.ok;
+  const staffFailed = !staffLoading && staffResult?.date === preferredDate && !staffResult.ok;
   const text = copy[locale];
 
   useEffect(() => {
@@ -91,25 +93,28 @@ export function BookingForm() {
 
   const services = useMemo(() => Object.keys(serviceIcons) as Service[], []);
 
-  async function loadAvailability(date: string) {
-    setPreferredDate(date);
-    setAvailableStaff([]);
-    setStaffLoaded(false);
-    setError("");
-    if (!date) return;
-    setStaffLoading(true);
-    try {
-      const response = await fetch(`/api/bookings/availability?date=${encodeURIComponent(date)}`);
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || text.error);
-      setAvailableStaff(result.staff || []);
-      setStaffLoaded(true);
-    } catch (availabilityError) {
-      setError(availabilityError instanceof Error ? availabilityError.message : text.error);
-    } finally {
-      setStaffLoading(false);
+  useEffect(() => {
+    if (!preferredDate) return;
+    const request = new AbortController();
+
+    async function loadAvailability() {
+      try {
+        const response = await fetch("/api/bookings/availability?date=" + encodeURIComponent(preferredDate), { signal: request.signal });
+        if (!response.ok) throw new Error("Availability unavailable");
+        const { staff } = await response.json();
+        if (!Array.isArray(staff)) throw new Error("Invalid staff availability");
+        if (!request.signal.aborted) {
+          setAvailableStaff(staff);
+          setStaffResult({ date: preferredDate, ok: true });
+        }
+      } catch {
+        if (!request.signal.aborted) setStaffResult({ date: preferredDate, ok: false });
+      }
     }
-  }
+
+    void loadAvailability();
+    return () => request.abort();
+  }, [preferredDate]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -134,6 +139,7 @@ export function BookingForm() {
       setReference(result.reference);
       setPreferredDate("");
       setAvailableStaff([]);
+      setStaffResult(undefined);
       form.reset();
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : text.error);
@@ -167,16 +173,16 @@ export function BookingForm() {
             <label>{text.phone}<input name="phone" type="tel" autoComplete="tel" required minLength={6} maxLength={30} /></label>
             <label className="wide">{text.email}<input name="email" type="email" autoComplete="email" required maxLength={160} /></label>
             <input name="preferredDate" type="hidden" value={preferredDate} required />
-            <div className="wide"><BookingAvailabilityCalendar locale={locale} minDate={dateRange.min} maxDate={dateRange.max} value={preferredDate} onChange={date => void loadAvailability(date)} /></div>
+            <div className="wide"><BookingAvailabilityCalendar locale={locale} minDate={dateRange.min} maxDate={dateRange.max} value={preferredDate} onChange={date => { if (date !== preferredDate) { setStaffResult(undefined); setPreferredDate(date); } }} /></div>
             <label><span><Clock3 size={16} /> {text.time}</span><select name="timeWindow" required><option value="morning">{text.times.morning}</option><option value="day">{text.times.day}</option><option value="evening">{text.times.evening}</option></select></label>
-            {preferredDate && <label className="wide booking-staff-field"><span><UserRoundCheck size={16} /> {text.staff}</span>{staffLoading ? <small className="booking-availability-loading">{text.loadingStaff}</small> : staffLoaded && availableStaff.length === 0 ? <small className="booking-no-staff"><AlertTriangle size={17} /> {text.noStaff}</small> : <><select name="staffMemberId"><option value="">{text.noPreference}</option>{availableStaff.map(member => <option value={member.id} key={member.id}>{member.name} · {member.role}</option>)}</select>{staffLoaded && <small className="booking-availability-count"><CheckCircle2 size={14} /> {availableStaff.length} {locale === "nb" ? availableStaff.length === 1 ? "ansatt er ledig denne dagen" : "ansatte er ledige denne dagen" : availableStaff.length === 1 ? "staff member is available this day" : "staff members are available this day"}</small>}</>}</label>}
+            {preferredDate && <label className="wide booking-staff-field"><span><UserRoundCheck size={16} /> {text.staff}</span>{staffLoading ? <small className="booking-availability-loading">{text.loadingStaff}</small> : staffFailed ? <small className="booking-no-staff" role="status"><AlertTriangle size={17} /> {locale === "nb" ? "Kunne ikke laste kalenderen" : "Could not load the calendar"} · <a href="mailto:support@vedoy.no">support@vedoy.no</a></small> : staffLoaded && availableStaff.length === 0 ? <small className="booking-no-staff"><AlertTriangle size={17} /> {text.noStaff}</small> : <><select name="staffMemberId"><option value="">{text.noPreference}</option>{availableStaff.map(member => <option value={member.id} key={member.id}>{member.name} · {member.role}</option>)}</select>{staffLoaded && <small className="booking-availability-count"><CheckCircle2 size={14} /> {availableStaff.length} {locale === "nb" ? availableStaff.length === 1 ? "ansatt er ledig denne dagen" : "ansatte er ledige denne dagen" : availableStaff.length === 1 ? "staff member is available this day" : "staff members are available this day"}</small>}</>}</label>}
             {service === "home" && <label className="wide"><span><MapPin size={16} /> {text.address}</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={220} /></label>}
             {service === "public" && <label className="wide"><span><MapPin size={16} /> {text.place}</span><select name="meetingPlace" required><option value="library">{text.places.library}</option><option value="cafe">{text.places.cafe}</option><option value="decide_later">{text.places.decide_later}</option></select></label>}
             <label className="wide">{text.problem}<textarea name="problem" rows={5} required minLength={10} maxLength={1500} placeholder={text.problemHint} /><small>{text.safety}</small></label>
             <label className="booking-consent wide"><input name="consent" type="checkbox" required /><span>{text.consent}</span></label>
           </div>
           {error && <div className="booking-error" role="alert"><p>{error}</p><Link href="/contact">{text.direct} <ArrowRight size={15} /></Link></div>}
-          <button className="booking-submit" type="submit" disabled={pending || (staffLoaded && availableStaff.length === 0)}>{pending ? text.sending : text.submit}<ArrowRight size={18} /></button>
+          <button className="booking-submit" type="submit" disabled={pending || !staffLoaded || availableStaff.length === 0}>{pending ? text.sending : text.submit}<ArrowRight size={18} /></button>
         </form>
       </section>
     </main>

@@ -391,3 +391,51 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Assist home and fullscreen Vedi */
+.assist-hero{min-height:auto;padding:56px 0 36px;gap:clamp(28px,4vw,58px);align-items:start}
+.assist-hero .hero-copy{min-height:0;padding-top:14px}
+.assist-hero h1{margin:0 0 26px}
+.assist-choices{display:flex;flex-wrap:wrap;gap:10px}
+.assist-choices .hero-cta{min-height:48px;justify-content:center;border:1px solid var(--primary-dark);background:#315c3d;color:#fff;padding:11px 15px}
+.assist-choices .assist-person{background:var(--card);color:var(--primary-dark);border-color:var(--line);box-shadow:none}
+.assist-shortcuts{width:100%;list-style:none;margin:24px 0 0;padding:0;display:grid;gap:8px}
+.assist-shortcuts .topic{width:100%;min-height:54px;padding:6px 12px;border-radius:14px}
+.assist-shortcuts .topic-icon{width:36px;height:36px;border-radius:10px}
+.assist-shortcuts .topic b{margin:0}
+.assist-hero .chat-card:not(:modal){position:relative;width:100%;max-width:none;margin:0;padding:0;color:var(--ink)}
+.assist-hero .chat-back{display:none}
+.assist-hero .chat-head>*{flex-shrink:0}
+.chat-help{display:flex;flex-wrap:wrap;gap:4px 16px;padding:3px 20px;border-bottom:1px solid var(--line)}
+.chat-help a{display:inline-flex;align-items:center;min-height:36px;gap:3px;color:var(--primary-dark);font-size:.85rem;font-weight:800}
+.assist-hero .messages{overflow-wrap:anywhere;overscroll-behavior:contain}
+.assist-guides{padding:22px 0 60px;scroll-margin-top:85px}
+.assist-guides .section-title{font-size:clamp(1.6rem,3vw,2.3rem)}
+.assist-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+.assist-guide-grid article{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px;scroll-margin-top:95px}
+.assist-guide-grid h3{margin:0 0 9px;font-size:1rem}
+.assist-guide-grid ol{padding-left:1.5em;margin:0;list-style:decimal;color:var(--muted);font-size:.9rem;line-height:1.6}
+.assist-guide-grid li+li{margin-top:5px}
+.booking-calendar-contact{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0}
+.booking-calendar-contact a{color:var(--primary-dark);font-size:.85rem;font-weight:800;text-decoration:underline}
+.booking-calendar-message{margin:10px 0 0;font-size:.9rem;font-weight:800}
+
+@media(max-width:680px), (max-width:980px) and (pointer:coarse){
+  html.vedi-modal-open,html.vedi-modal-open body{overflow:hidden;overscroll-behavior:none}
+  .assist-hero{display:block;padding:32px 0 18px}
+  .assist-hero .hero-copy{padding:0;align-items:stretch;text-align:left}
+  .assist-hero h1{font-size:clamp(2.45rem,11vw,3.7rem);margin:0 0 20px}
+  .assist-choices{display:grid}
+  .assist-hero .chat-card:not(:modal){display:none}
+  .assist-hero .chat-card:modal{position:fixed;inset:var(--chat-top,0px) 0 auto;width:100%;max-width:none;height:var(--chat-height,100dvh);max-height:none;margin:0;border:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);display:flex;flex-direction:column;color:var(--ink)}
+  .assist-hero .chat-card::backdrop{background:var(--card)}
+  .assist-hero .chat-back{display:grid;width:44px;height:44px}
+  .assist-hero .chat-head{padding:6px 10px;gap:8px}
+  .assist-hero .assistant-avatar{display:none}
+  .assist-hero .chat-help{padding-inline:11px}
+  .assist-hero .messages{flex:1;min-height:0;height:auto}
+  .assist-hero .composer{flex:none;padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+  .assist-hero .inputrow textarea{font-size:16px}
+  .assist-hero .inputrow .square,.assist-hero .inputrow .send{width:44px;flex:0 0 44px;padding:0;justify-content:center}
+  .assist-hero .send span{display:none}
+}

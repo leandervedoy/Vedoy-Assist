@@ -88,9 +88,9 @@ export function CourseBuilder({ preauthorized = false }: { preauthorized?: boole
   }
 
   function addModule() {
-    const module = newModule(`Modul ${draft.modules.length + 1}`);
-    setDraft(current => ({ ...current, modules: [...current.modules, module] }));
-    setSelected({ moduleId: module.id, lessonId: module.lessons[0].id });
+    const newCourseModule = newModule(`Modul ${draft.modules.length + 1}`);
+    setDraft(current => ({ ...current, modules: [...current.modules, newCourseModule] }));
+    setSelected({ moduleId: newCourseModule.id, lessonId: newCourseModule.lessons[0].id });
   }
 
   function addLesson(moduleId: string) {

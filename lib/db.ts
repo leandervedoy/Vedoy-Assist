@@ -6,13 +6,18 @@ declare global {
   var vedoySql: Sql | undefined;
 }
 
+function databaseUrl() {
+  if (process.env.DATABASE_PROVIDER === "neon") return process.env.NEON_BACKUP_DATABASE_URL;
+  return process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL;
+}
+
 export function databaseConfigured() {
-  return Boolean(process.env.DATABASE_URL);
+  return Boolean(databaseUrl());
 }
 
 export function db(): Sql {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) throw new Error("DATABASE_URL is not configured");
+  const connectionString = databaseUrl();
+  if (!connectionString) throw new Error("The selected PostgreSQL connection is not configured");
   if (!global.vedoySql) {
     global.vedoySql = postgres(connectionString, {
       max: 1,

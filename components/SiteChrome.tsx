@@ -8,8 +8,6 @@ import { AuthRedirectFallback } from "@/components/AuthRedirectFallback";
 import { SessionModeGuard } from "@/components/SessionModeGuard";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
-const BOOKING_URL = "/booking";
-
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const [dark, setDark] = useState(false);
   const [large, setLarge] = useState(false);
@@ -17,23 +15,25 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const text = locale === "nb" ? {
-    skip: "Hopp til innhold", home: "Hjem", help: "Få hjelp", guides: "Enkle guider",
-    courses: "Kurs", blog: "Blogg", book: "Bestill IT-hjelp", large: "Stor tekst",
+    skip: "Hopp til innhold", guides: "Korte guider", credits: "Spørsmål", menuOpen: "Åpne meny", menuClose: "Lukk meny",
+    courses: "Kurs", blog: "Blogg", large: "Stor tekst",
     theme: dark ? "Bytt til lys visning" : "Bytt til mørk visning",
     language: "Bytt til engelsk", tagline: "Teknologihjelp, forklart enkelt.",
-    privacy: "Personvern", terms: "Vilkår", contact: "Kontakt", bookShort: "Bestill hjelp", admin: "Admin", status: "Status", login: "Logg inn", account: "Logget inn",
+    privacy: "Personvern", terms: "Vilkår", contact: "Kontakt", admin: "Admin", status: "Status", login: "Logg inn", account: "Logget inn",
   } : {
-    skip: "Skip to content", home: "Home", help: "Get help", guides: "Simple guides",
-    courses: "Courses", blog: "Blog", book: "Book IT help", large: "Large text",
+    skip: "Skip to content", guides: "Quick guides", credits: "Questions", menuOpen: "Open menu", menuClose: "Close menu",
+    courses: "Courses", blog: "Blog", large: "Large text",
     theme: dark ? "Switch to light mode" : "Switch to dark mode",
     language: "Switch to Norwegian", tagline: "Technology help, explained simply.",
-    privacy: "Privacy", terms: "Terms", contact: "Contact", bookShort: "Book help", admin: "Admin", status: "Status", login: "Sign in", account: "Signed in",
+    privacy: "Privacy", terms: "Terms", contact: "Contact", admin: "Admin", status: "Status", login: "Sign in", account: "Signed in",
   };
 
   useEffect(() => {
     setDark(localStorage.theme === "dark");
     setLarge(localStorage.largeText === "true");
-    setLocale(localStorage.getItem("vedoy-locale") === "en" ? "en" : "nb");
+    const savedLocale = localStorage.getItem("vedoy-locale") === "en" ? "en" : "nb";
+    setLocale(savedLocale);
+    document.documentElement.lang = savedLocale;
   }, []);
 
   useEffect(() => {
@@ -79,13 +79,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <span>Assist</span>
           </Link>
           <nav className="links" aria-label={locale === "nb" ? "Hovedmeny" : "Main menu"}>
-            <Link href="/">{text.home}</Link>
-            <Link href="/#chat">{text.help}</Link>
-            <Link href="/#tema">{text.guides}</Link>
-            <Link href="/courses">{text.courses}</Link>
-            <Link href="/blog">{text.blog}</Link>
-            <Link href="/credits">Spørsmål</Link>
-            <Link href={BOOKING_URL}>{text.book}</Link>
+            <Link href="/contact">{text.contact}</Link>
             <Link className={signedIn ? "signed-in-link" : ""} href={signedIn ? "/account" : "/login"}>{signedIn && <span className="signed-in-dot" />}{signedIn ? text.account : text.login}</Link>
           </nav>
           <div className="tools">
@@ -94,18 +88,13 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <button className="pill" onClick={() => chooseLanguage(locale === "nb" ? "en" : "nb")} aria-label={text.language} title={text.language}>
               <Languages size={17} /><span className="label"> {locale === "nb" ? "NB" : "EN"}</span>
             </button>
-            <button className="menu-toggle" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-controls="mobile-main-nav" aria-label={menuOpen ? "Lukk meny" : "Åpne meny"}>
+            <button className="menu-toggle" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-controls="mobile-main-nav" aria-label={menuOpen ? text.menuClose : text.menuOpen}>
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
         <nav id="mobile-main-nav" className={`mobile-main-nav ${menuOpen ? "open" : ""}`} aria-label={locale === "nb" ? "Hurtigmeny" : "Quick menu"}>
-          <Link href="/" onClick={() => setMenuOpen(false)}>{text.home}</Link>
-          <Link href="/#chat" onClick={() => setMenuOpen(false)}>{text.help}</Link>
-          <Link href="/courses" onClick={() => setMenuOpen(false)}>{text.courses}</Link>
-          <Link href="/blog" onClick={() => setMenuOpen(false)}>{text.blog}</Link>
-          <Link href="/credits" onClick={() => setMenuOpen(false)}>Spørsmål</Link>
-          <Link href={BOOKING_URL} onClick={() => setMenuOpen(false)}>{text.book}</Link>
+          <Link href="/contact" onClick={() => setMenuOpen(false)}>{text.contact}</Link>
           <Link className={signedIn ? "signed-in-link" : ""} href={signedIn ? "/account" : "/login"} onClick={() => setMenuOpen(false)}>{signedIn ? <UserRound size={16} /> : <LogIn size={16} />}{signedIn ? text.account : text.login}</Link>
         </nav>
       </header>
@@ -119,9 +108,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/privacy">{text.privacy}</Link>
             <Link href="/terms">{text.terms}</Link>
             <Link href="/contact">{text.contact}</Link>
-            <Link href={BOOKING_URL}>{text.bookShort}</Link>
+            <Link href="/#tema">{text.guides}</Link>
+            <Link href="/credits">{text.credits}</Link>
             <Link href="/status">{text.status}</Link>
-            <Link className={signedIn ? "signed-in-link" : ""} href={signedIn ? "/account" : "/login"}>{signedIn ? <UserRound size={14} /> : <LogIn size={14} />} {signedIn ? text.account : text.login}</Link>
             <Link href="/admin">{text.admin}</Link>
           </nav>
         </div>

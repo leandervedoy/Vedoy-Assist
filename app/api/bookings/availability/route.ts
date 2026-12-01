@@ -12,6 +12,14 @@ function daysInMonth(month: string) {
 }
 
 export async function GET(request: Request) {
+  try {
+    return await getAvailability(request);
+  } catch {
+    return Response.json({ error: "Kunne ikke laste kalenderen." }, { status: 503 });
+  }
+}
+
+async function getAvailability(request: Request) {
   if (!databaseConfigured()) return Response.json({ error: "Databasen er ikke konfigurert." }, { status: 503 });
   const url = new URL(request.url);
   const month = url.searchParams.get("month") || "";
