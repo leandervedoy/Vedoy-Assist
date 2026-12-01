@@ -16,4 +16,9 @@ describe("normalizeChatHistory", () => {
     expect(normalized).toHaveLength(29);
     expect(normalized[0].id).toBe("6");
   });
+
+  it("never persists attached screenshots or their filenames", () => {
+    expect(normalizeChatHistory([{ id: "1", role: "user", content: "Se her", image: { dataUrl: "data:image/png;base64,abc", name: "privat.png" } }]))
+      .toEqual([{ id: "1", role: "user", content: "Se her" }]);
+  });
 });

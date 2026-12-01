@@ -13,5 +13,5 @@ export function normalizeChatHistory(value: unknown): StoredChatMessage[] {
     && (item.role === "user" || item.role === "assistant")
     && typeof item.content === "string"
     && item.content.trim().length > 0,
-  )).slice(-29);
+  )).slice(-29).map(({ id, role, content }) => ({ id, role, content }));
 }
