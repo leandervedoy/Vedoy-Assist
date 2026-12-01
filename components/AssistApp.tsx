@@ -15,8 +15,8 @@ type Message = StoredChatMessage;
 const assistantCopy = {
   nb: {
     title: "Hva trenger du hjelp med?", ask: "Spør Vedi gratis", human: "Få hjelp av en person",
-    back: "Tilbake", guides: "Korte guider", readGuide: "Les guiden",
-    hello: "Hei! Jeg heter Vedi. Hva trenger du hjelp med i dag?",
+    back: "Tilbake", assistant: "KI-assistent", privacy: "Personvern", dataNotice: "Meldinger og vedlegg sendes til OpenAI.", guides: "Korte guider", readGuide: "Les guiden",
+    hello: "Hei! Jeg er Vedi, en KI-assistent. Jeg kan gjøre feil, så dobbeltsjekk viktige råd. Hva trenger du hjelp med?",
     placeholder: "Skriv hva du trenger hjelp med …", thinking: "Jeg tenker …", send: "Send",
     worked: "Det virket", failed: "Virket ikke", reset: "Start ny samtale", read: "Les svaret høyt",
     attach: "Legg ved skjermbilde", dictate: "Dikter melding", remove: "Fjern bilde",
@@ -24,8 +24,8 @@ const assistantCopy = {
   },
   en: {
     title: "What do you need help with?", ask: "Ask Vedi for free", human: "Get help from a person",
-    back: "Back", guides: "Quick guides", readGuide: "Read the guide",
-    hello: "Hi! I’m Vedi. What do you need help with today?",
+    back: "Back", assistant: "AI assistant", privacy: "Privacy", dataNotice: "Messages and attachments are sent to OpenAI.", guides: "Quick guides", readGuide: "Read the guide",
+    hello: "Hi! I’m Vedi, an AI assistant. I can make mistakes, so double-check important advice. What do you need help with?",
     placeholder: "Describe what you need help with …", thinking: "I’m thinking …", send: "Send",
     worked: "It worked", failed: "Did not work", reset: "Start a new conversation", read: "Read the answer aloud",
     attach: "Attach screenshot", dictate: "Dictate message", remove: "Remove image",
@@ -118,7 +118,7 @@ export function AssistApp() {
     const saved = localStorage.getItem("vedoy-chat");
     let history: Message[] = [];
     try { history = saved ? normalizeChatHistory(JSON.parse(saved)) : []; } catch { localStorage.removeItem("vedoy-chat"); }
-    setMessages(history.length ? history : [{ id: "welcome", role: "assistant", content: assistantCopy[savedLocale].hello }]);
+    setMessages(history.some((message) => message.id !== "welcome") ? history : [{ id: "welcome", role: "assistant", content: assistantCopy[savedLocale].hello }]);
     const syncLanguage = (event: Event) => {
       const next = (event as CustomEvent<"nb" | "en">).detail;
       if (next === "nb" || next === "en") {
@@ -320,7 +320,7 @@ export function AssistApp() {
           <header className="chat-head">
             <button ref={backRef} className="chat-back reset-button" onClick={() => closeChat()} aria-label={t.back} title={t.back}><ArrowLeft size={20} /></button>
             <div className="assistant-avatar"><Bot size={23} /></div>
-            <b id="vedi-title">Vedi</b>
+            <div><b id="vedi-title">Vedi</b><p>{t.assistant}</p></div>
             <div className="chat-actions">
               <CreditBadge locale={locale} />
               <button className="reset-button" onClick={resetChat} aria-label={t.reset} title={t.reset}><RefreshCw size={16} /></button>
@@ -358,7 +358,8 @@ export function AssistApp() {
               <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(); } }} placeholder={t.placeholder} aria-label={t.placeholder} rows={1} />
               <button className="send" aria-label={t.send} onClick={() => send()} disabled={busy || !input.trim()}><Send size={18} /><span>{t.send}</span></button>
             </div>
-            <p className="hint"><ShieldCheck size={13} /> {t.safe}</p>
+            <p className="hint"><ShieldCheck size={13} aria-hidden="true" /> {t.safe}</p>
+            <p className="hint chat-data-notice">{t.dataNotice} <Link href="/privacy">{t.privacy}</Link></p>
           </div>
         </dialog>
       </section>

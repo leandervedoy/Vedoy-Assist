@@ -1,36 +1,58 @@
-import { LegalPage } from "@/components/LegalPage";
+import Link from "next/link";
+import { BusinessIdentity, LegalPage } from "@/components/LegalPage";
+
+const openAiData = "https://developers.openai.com/api/docs/guides/your-data";
+const complaint = "https://www.datatilsynet.no/om-datatilsynet/kontakt-oss/klage-til-datatilsynet/";
 
 export default function Privacy() {
-  return <LegalPage title="Personvernerklæring for Vedøy Assist og Vedi">
-    <p>Sist oppdatert 1. august 2026.</p>
-
-    <h2>Hvem gjelder dette for?</h2>
-    <p>Dette gjelder når du bruker Vedøy Assist, inkludert KI-assistenten Vedi, kurs og kontaktsidene. Vedøy er behandlingsansvarlig for opplysninger som behandles i tjenesten. For spørsmål om personvern kan du kontakte <a href="mailto:support@vedoy.no">support@vedoy.no</a>.</p>
-
-    <h2>Hva vi behandler</h2>
-    <p>Når du skriver til Vedi, sender vi teksten og eventuelle skjermbilder du velger å legge ved, til serveren vår og OpenAI API for å gi et svar. Vedi trenger ikke konto, navn eller telefonnummer for vanlig teknologihjelp.</p>
-    <p>Vi bruker også nødvendige tekniske opplysninger for å drifte og beskytte tjenesten, blant annet en begrenset forespørselsgrense for å motvirke misbruk. Dersom Academy/innlogging tas i bruk senere, vil kontoopplysninger, gruppetilhørighet, kurstildelinger og kursfremdrift behandles for å levere kursfunksjonene.</p>
-
-    <h2>Bestilling av menneskelig hjelp</h2>
-    <p>Når du bestiller personlig hjelp, behandler vi navn, e-post, telefonnummer, ønsket dato og tidspunkt, valgt hjelpeform, problembeskrivelse og eventuell adresse eller ønsket møtested. Opplysningene brukes til å vurdere og gjennomføre forespørselen, kontakte deg og dokumentere avtalen. Ikke skriv passord, koder, betalingsinformasjon eller andre sensitive opplysninger i bestillingen.</p>
-
-    <h2>Lagring i nettleseren</h2>
-    <p>Samtalehistorikk, språkvalg, mørk modus og stor tekst lagres lokalt i nettleseren din. Samtalehistorikken blir ikke lagt i Vedøys database av dagens chatløsning. Du kan slette den ved å starte en ny samtale eller slette nettsteddata for vedoyassist.no i nettleseren.</p>
-
-    <h2>OpenAI og KI-svar</h2>
-    <p>Vedi bruker OpenAI API med innstillingen <code>store: false</code>. API-innhold brukes ikke til å trene OpenAI-modeller med mindre API-kontoen uttrykkelig velger å dele data. OpenAI kan likevel beholde begrensede misbruks- og sikkerhetslogger i opptil 30 dager, eller lenger dersom loven krever det.</p>
-    <p>Ikke send passord, PIN-koder, BankID-koder, gjenopprettingskoder, kortinformasjon, fødselsnummer eller andre hemmeligheter. Vedi vil aldri be om dette.</p>
-
-    <h2>Bilder, tale og opplesing</h2>
-    <p>Et skjermbilde sendes bare når du selv velger det. Talegjenkjenning og opplesing bruker funksjoner i nettleseren eller operativsystemet ditt; Vedøy lagrer ikke lydopptak fra disse funksjonene i appen.</p>
-
-    <h2>Deling og lagringstid</h2>
-    <p>Vi deler bare opplysninger med leverandører som er nødvendige for å tilby tjenesten, for eksempel hosting, OpenAI og, når Academy aktiveres, database- og autentiseringsleverandør. Opplysninger lagres ikke lenger enn nødvendig for formålet, sikkerhet og lovpålagte krav.</p>
-
-    <h2>Dine rettigheter</h2>
-    <p>Du kan be om innsyn, retting, sletting, begrensning eller protestere mot behandling der regelverket gir deg rett til det. Du kan også klage til Datatilsynet. Kontakt oss på e-post, og ikke legg sensitive opplysninger i selve henvendelsen.</p>
-
-    <h2>Endringer</h2>
-    <p>Vi oppdaterer denne erklæringen når tjenesten eller behandlingen endres. Ved en vesentlig endring oppdaterer vi datoen øverst på siden.</p>
-  </LegalPage>;
+  return <LegalPage
+    nb={{
+      title: "Personvern i Vedøy Assist",
+      body: <>
+        <p>Sist oppdatert 1. desember 2026.</p>
+        <p>VEDØY er behandlingsansvarlig for Vedøy Assist. Bruk e-postadressen under for spørsmål om personvern eller for å bruke rettighetene dine.</p>
+        <BusinessIdentity locale="nb" />
+        <h2>Vedi, chat og skjermbilder</h2>
+        <p>Når du sender en melding, mottar Assist meldingen, tidligere meldinger som følger forespørselen, og eventuelt skjermbildet du har valgt å legge ved. Assist videresender dette til OpenAI for å gi deg et KI-svar. Vi behandler innholdet for å levere chatten du ber om (GDPR artikkel 6 nr. 1 bokstav b). Konto er valgfritt for vanlig chat. Utelat passord, BankID-koder, kortopplysninger, fødselsnummer og sensitive opplysninger om deg eller andre. Sladd identifiserende opplysninger før du legger ved et bilde.</p>
+        <p>Tekstsamtalen lagres i den aktuelle nettleseren, uten synkronisering til Assist-databasen. Du kan slette den med «Start ny samtale» eller ved å slette nettsteddata. Et vedlagt bilde følger bare forespørselen, og Assist lagrer ikke bildet i den lokale samtalehistorikken. Diktering og opplesing bruker funksjoner fra nettleseren eller operativsystemet ditt, som kan ha egne personvernvilkår.</p>
+        <p>Assist ber OpenAI om å la være å lagre svaret fra API-et (<code>store: false</code>). OpenAI bruker som standard ikke API-innhold til modelltrening. OpenAI opplyser at misbrukslogger som standard kan oppbevares i opptil 30 dager, med unntak blant annet ved rettslige krav, sikkerhetsbehov eller særskilt kontroll av bilder. <a href={openAiData}>Les om OpenAIs databehandling.</a></p>
+        <h2>Personlig hjelp og e-post</h2>
+        <p>Vi bruker navn, e-post, telefonnummer, ønsket tid, hjelpeform og problembeskrivelse for å vurdere forespørselen og svare deg. Ved hjemmebesøk ber vi om adresse og ved fysisk møte om ønsket møtested. Vi trenger feltene som er merket som påkrevd for å kunne håndtere en forespørsel i skjemaet. Du kan også <Link href="/contact">kontakte oss direkte</Link>. Grunnlaget er tiltak du ber om før en eventuell avtale, og oppfyllelse av en inngått avtale (bokstav b). Ved andre henvendelser er grunnlaget vår berettigede interesse i å besvare henvendelsen (bokstav f).</p>
+        <h2>Konto, kurs, bruk og betaling</h2>
+        <p>Ved innlogging behandler vi e-postadresse, konto-ID, profilopplysninger du oppgir og opplysninger om innloggingsøkten. For kurs med konto kan vi også behandle tilgang, kurstildeling, fremdrift og resultater der funksjonen brukes. Vi bruker et nettleser-ID og tilhørende bruksteller for å vise gjenværende spørsmål og saldo. Ved kjøp behandler vi betalings- og abonnementsstatus og transaksjonsreferanser. Stripe håndterer betalingsopplysningene ved betaling. Dette skjer for å levere funksjonene du bruker (bokstav b). Lovpålagte regnskapsopplysninger oppbevares etter bokstav c.</p>
+        <p>Tekniske opplysninger som IP-adresse, tidspunkt og forespørselsdata kan brukes til å drifte tjenesten, feilsøke og begrense misbruk. Grunnlaget er vår berettigede interesse i stabil og sikker drift (bokstav f). Nettleseren kan lagre funksjonsdata til innlogging, ønskede visningsvalg, samtale, spørsmålsstatus og lokal hurtigbuffer. Du kan fjerne disse i nettleserinnstillingene. Det kan logge deg ut og gjøre at saldo knyttet til nettleseren ikke vises.</p>
+        <h2>Mottakere og overføringer</h2>
+        <p>Leverandører kan motta opplysninger for sine funksjoner. Vercel håndterer hosting. Supabase brukes til innlogging og database, og Neon kan brukes ved gjenoppretting av databasen. OpenAI håndterer innhold som sendes til Vedi. Resend brukes til e-post om timeforespørsler der det er satt opp, og Stripe brukes til betaling der betaling er aktivert. Tilgang hos Vedøy er knyttet til drift og oppfølging av den aktuelle saken.</p>
+        <p>Noen leverandører kan behandle opplysninger utenfor EØS. Slike overføringer krever et gyldig grunnlag, for eksempel en beslutning om tilstrekkelig beskyttelsesnivå eller EUs standard personvernbestemmelser med nødvendige tilleggstiltak. Kontakt oss for opplysninger om grunnlaget og eventuelle garantier for en konkret overføring.</p>
+        <h2>Hvor lenge opplysningene oppbevares</h2>
+        <p>Vi vurderer oppbevaring ut fra formålet. Det vil si oppfølging av åpne henvendelser og avtaler, hvordan vi må håndtere eventuelle krav eller klager, behovet for å tilby aktive kontoer og saldo, og lovpålagte krav til dokumentasjon. Tekniske logger vurderes ut fra hvor lenge de trengs for drift og sikkerhet. Oppbevaring hos OpenAI og i nettleseren er forklart under Vedi ovenfor.</p>
+        <h2>Dine rettigheter</h2>
+        <p>Du kan be om innsyn, retting, sletting og begrensning, og i relevante tilfeller be om dataportabilitet. Du kan protestere mot behandling som bygger på en berettiget interesse. Bruk e-postadressen øverst og unngå sensitive opplysninger i meldingen. Du kan også <a href={complaint}>klage til Datatilsynet</a>.</p>
+      </>,
+    }}
+    en={{
+      title: "Privacy at Vedøy Assist",
+      body: <>
+        <p>Last updated 1 December 2026.</p>
+        <p>VEDØY is the controller for Vedøy Assist. Use the email address below to ask about privacy or exercise your rights.</p>
+        <BusinessIdentity locale="en" />
+        <h2>Vedi, chat and screenshots</h2>
+        <p>When you send a message, Assist receives your message, earlier messages included with the request, and any screenshot you choose to attach. Assist sends these to OpenAI to generate an AI answer. We process this content to provide the chat you request (GDPR Article 6(1)(b)). An account is optional for ordinary chat. Leave out passwords, BankID codes, card details, national IDs and sensitive information about yourself or others. Redact identifying details in screenshots before sharing them.</p>
+        <p>Chat text is stored in this browser without syncing to the Assist database. To delete it, choose “Start a new conversation” or clear site data. An attached image goes with the request and Assist does not save it in local chat history. Dictation and read-aloud use browser or operating system features that may have their own privacy terms.</p>
+        <p>Assist requests that OpenAI does not store the API response (<code>store: false</code>). OpenAI does not use API content to train models by default. OpenAI says that standard abuse monitoring logs may be retained for up to 30 days, with exceptions including legal requirements, safety needs or specific image reviews. <a href={openAiData}>Read about OpenAI’s data controls.</a></p>
+        <h2>Personal support and email</h2>
+        <p>We use your name, email, phone number, preferred time, support option and problem description to assess your request and get back to you. We ask for an address for home visits or a preferred meeting place for support in person. Fields marked as required let us handle requests through the form. You can also <Link href="/contact">contact us directly</Link>. The basis is taking steps you request before an agreement and performing an agreed service (point (b)). For other enquiries, we rely on our legitimate interest in replying (point (f)).</p>
+        <h2>Accounts, courses, usage and payment</h2>
+        <p>When you sign in, we process your email address, account ID, profile details you provide and session information. If you use courses through an account, we may process course access, assignments, progress and results where these features are used. We use a browser ID and usage counter to show your remaining questions and balance. When you buy something, we process payment and subscription status and transaction references. Stripe handles payment details at checkout. These uses support the features you request (point (b)). We keep required accounting records to meet legal obligations (point (c)).</p>
+        <p>We may use technical data such as IP addresses, timestamps and request information for operation, troubleshooting and abuse prevention. Our basis is a legitimate interest in reliable and secure operation (point (f)). The browser may store functional data for sign-in, chosen display preferences, chat, question balance and caching. You can clear these in browser settings. This can sign you out or prevent a browser-linked balance from appearing.</p>
+        <h2>Recipients and transfers</h2>
+        <p>Providers may receive information to run their services. Vercel provides hosting. Supabase is used for sign-in and database services, and Neon may be used to recover the database. OpenAI processes content sent to Vedi. Resend handles booking email where configured, and Stripe handles payments where enabled. Access at Vedøy relates to running the service or following up on the relevant request.</p>
+        <p>Some providers may process information outside the EEA. Such transfers require a valid mechanism, such as an adequacy decision or EU standard contractual clauses with any necessary supplementary measures. Contact us for the basis and safeguards for a specific transfer.</p>
+        <h2>How long we keep information</h2>
+        <p>We assess retention by purpose. This includes following up on enquiries and agreements, handling claims or complaints, maintaining active accounts and balances, and retaining records required by law. We assess technical logs based on how long they are needed for operation and security. Retention by OpenAI and in your browser is described in the Vedi section above.</p>
+        <h2>Your rights</h2>
+        <p>You can request access, correction, deletion and restriction, and data portability where applicable. You can object to processing based on legitimate interests. Use the email address above and please keep sensitive information out of your message. You can also <a href={complaint}>complain to the Norwegian Data Protection Authority</a>.</p>
+      </>,
+    }}
+  />;
 }

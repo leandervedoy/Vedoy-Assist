@@ -13,7 +13,11 @@ const copy = {
   nb: {
     eyebrow: "Hjelp fra et ekte menneske",
     title: "Bestill personlig teknologihjelp",
-    intro: "Velg hvordan du ønsker hjelpen. Du sender først en forespørsel – tidspunkt og eventuell pris bekreftes av Vedøy før avtalen er bindende.",
+    intro: "Velg hvordan og når du ønsker hjelp.",
+    priceTitle: "Pris før du takker ja",
+    priceBody: "Det er gratis å sende en forespørsel. Vi oppgir hva hjelpen omfatter og totalprisen, inkludert eventuelle tillegg, før du bestemmer deg. Skjemaet tar ingen betaling.",
+    policyNotice: "Vi bruker opplysningene til å behandle forespørselen og kontakte deg.",
+    terms: "Vilkår for personlig hjelp", privacy: "Personvern",
     services: {
       online: ["Hjelp via nett", "Videosamtale og trygg skjermdeling. Du bestemmer alltid hva som deles."],
       phone: ["Hjelp på telefon", "Rolig veiledning steg for steg mens du bruker enheten din."],
@@ -27,16 +31,20 @@ const copy = {
     address: "Adresse i Haugesund", place: "Ønsket møtested",
     places: { library: "Haugesund folkebibliotek", cafe: "Kafé i Haugesund sentrum", decide_later: "Avtales senere" },
     problem: "Hva trenger du hjelp med?", problemHint: "For eksempel hvilken enhet du bruker, hva du prøver å gjøre og eventuell feilmelding.",
-    consent: "Vedøy kan kontakte meg om denne forespørselen. Jeg har ikke skrevet passord, PIN-koder eller betalingsinformasjon.",
-    submit: "Send forespørsel", sending: "Sender sikkert …", safety: "Ikke send passord, engangskoder, PIN eller kortinformasjon.",
+    consent: "Jeg ber Vedøy kontakte meg om denne forespørselen.",
+    submit: "Send forespørsel", sending: "Sender …", safety: "Ikke send passord, engangskoder, PIN eller kortinformasjon.",
     error: "Noe gikk galt. Prøv igjen.", direct: "Kontakt Vedøy direkte",
     successTitle: "Forespørselen er mottatt", successBody: "Vedøy kontakter deg for å bekrefte tidspunkt og praktiske detaljer.", reference: "Referanse", another: "Send en ny forespørsel",
-    steps: [["1", "Velg hjelp", "Nett, telefon, hjemme eller offentlig møtested."], ["2", "Vedøy bekrefter", "Du får avtalt nøyaktig tid og eventuell pris."], ["3", "Vi løser det sammen", "Rolig hjelp uten at du må dele hemmelige opplysninger."]],
+    steps: [["1", "Velg hjelp", "Nett, telefon, hjemme eller offentlig møtested."], ["2", "Vedøy bekrefter", "Vi følger opp forespørselen din."], ["3", "Vi løser det sammen", "Rolig hjelp uten at du må dele hemmelige opplysninger."]],
   },
   en: {
     eyebrow: "Help from a real person",
     title: "Book personal technology support",
-    intro: "Choose how you would like help. You first send a request – Vedøy confirms the time and any price before the appointment is binding.",
+    intro: "Choose how and when you would like help.",
+    priceTitle: "See the price before you agree",
+    priceBody: "Sending a request is free. We explain what the support covers and give you the total price, including any extra charges, before you decide. This form takes no payment.",
+    policyNotice: "We use your details to handle your request and contact you.",
+    terms: "Personal support terms", privacy: "Privacy",
     services: {
       online: ["Online help", "Video call and safe screen sharing. You always control what is shared."],
       phone: ["Phone support", "Calm step-by-step guidance while you use your device."],
@@ -50,11 +58,11 @@ const copy = {
     address: "Address in Haugesund", place: "Preferred meeting place",
     places: { library: "Haugesund public library", cafe: "Café in Haugesund city centre", decide_later: "Decide later" },
     problem: "What do you need help with?", problemHint: "For example, the device you use, what you are trying to do and any error message.",
-    consent: "Vedøy may contact me about this request. I have not included passwords, PINs or payment details.",
-    submit: "Send request", sending: "Sending securely …", safety: "Never send passwords, one-time codes, PINs or card details.",
+    consent: "I am asking Vedøy to contact me about this request.",
+    submit: "Send request", sending: "Sending …", safety: "Never send passwords, one-time codes, PINs or card details.",
     error: "Something went wrong. Please try again.", direct: "Contact Vedøy directly",
     successTitle: "Your request has been received", successBody: "Vedøy will contact you to confirm the time and practical details.", reference: "Reference", another: "Send another request",
-    steps: [["1", "Choose support", "Online, phone, home or a public meeting place."], ["2", "Vedøy confirms", "You agree on the exact time and any price."], ["3", "We solve it together", "Calm support without sharing secret information."]],
+    steps: [["1", "Choose support", "Online, phone, home or a public meeting place."], ["2", "Vedøy confirms", "We follow up on your request."], ["3", "We solve it together", "Calm support without sharing secret information."]],
   },
 } as const;
 
@@ -131,7 +139,7 @@ export function BookingForm() {
           name: data.get("name"), email: data.get("email"), phone: data.get("phone"),
           preferredDate: data.get("preferredDate"), timeWindow: data.get("timeWindow"), staffMemberId: data.get("staffMemberId") || undefined,
           address: data.get("address") || "", meetingPlace: data.get("meetingPlace") || undefined,
-          problem: data.get("problem"), locale, consent: data.get("consent") === "on",
+          problem: data.get("problem"), locale, consent: data.get("requestContact") === "on",
         }),
       });
       const result = await response.json();
@@ -155,7 +163,16 @@ export function BookingForm() {
   return (
     <main id="main" className="booking-page">
       <section className="container booking-hero reveal">
-        <div><span className="eyebrow"><UserRoundCheck size={17} /> {text.eyebrow}</span><h1>{text.title}</h1><p>{text.intro}</p></div>
+        <div>
+          <span className="eyebrow"><UserRoundCheck size={17} /> {text.eyebrow}</span>
+          <h1>{text.title}</h1>
+          <p>{text.intro}</p>
+          <aside className="booking-price" aria-labelledby="booking-price-title">
+            <h2 id="booking-price-title">{text.priceTitle}</h2>
+            <p>{text.priceBody}</p>
+            <Link href="/terms">{text.terms}</Link>
+          </aside>
+        </div>
         <div className="booking-steps">{text.steps.map(([number, title, body]) => <div key={number}><span>{number}</span><p><b>{title}</b><small>{body}</small></p></div>)}</div>
       </section>
 
@@ -168,6 +185,7 @@ export function BookingForm() {
 
         <form className="booking-request-form" onSubmit={submit}>
           <div className="booking-form-heading"><span className="section-kicker">2 · {locale === "nb" ? "Dine opplysninger" : "Your details"}</span><h2>{text.formTitle}</h2></div>
+          <p className="booking-data-notice">{text.policyNotice} <Link href="/privacy">{text.privacy}</Link></p>
           <div className="booking-fields">
             <label>{text.name}<input name="name" autoComplete="name" required minLength={2} maxLength={80} /></label>
             <label>{text.phone}<input name="phone" type="tel" autoComplete="tel" required minLength={6} maxLength={30} /></label>
@@ -179,7 +197,7 @@ export function BookingForm() {
             {service === "home" && <label className="wide"><span><MapPin size={16} /> {text.address}</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={220} /></label>}
             {service === "public" && <label className="wide"><span><MapPin size={16} /> {text.place}</span><select name="meetingPlace" required><option value="library">{text.places.library}</option><option value="cafe">{text.places.cafe}</option><option value="decide_later">{text.places.decide_later}</option></select></label>}
             <label className="wide">{text.problem}<textarea name="problem" rows={5} required minLength={10} maxLength={1500} placeholder={text.problemHint} /><small>{text.safety}</small></label>
-            <label className="booking-consent wide"><input name="consent" type="checkbox" required /><span>{text.consent}</span></label>
+            <label className="booking-consent wide"><input name="requestContact" type="checkbox" required /><span>{text.consent}</span></label>
           </div>
           {error && <div className="booking-error" role="alert"><p>{error}</p><Link href="/contact">{text.direct} <ArrowRight size={15} /></Link></div>}
           <button className="booking-submit" type="submit" disabled={pending || !staffLoaded || availableStaff.length === 0}>{pending ? text.sending : text.submit}<ArrowRight size={18} /></button>

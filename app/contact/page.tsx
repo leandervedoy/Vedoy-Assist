@@ -1,3 +1,28 @@
 import Link from "next/link";
-import { LegalPage } from "@/components/LegalPage";
-export default function Contact(){return <LegalPage title="Kontakt Vedøy"><p>Trenger du et menneske? Vi hjelper med PC, mobil, TV, Wi-Fi og digital sikkerhet.</p><p><Link className="course-primary" href="/booking">Bestill personlig hjelp</Link></p><h2>E-post</h2><p><a href="mailto:support@vedoy.no">support@vedoy.no</a></p><h2>Før du tar kontakt</h2><p>Skriv hvilken enhet du bruker, hva du prøvde å gjøre og den nøyaktige feilmeldingen. Ikke send passord, koder eller betalingsinformasjon.</p></LegalPage>}
+import { BusinessIdentity, LegalPage } from "@/components/LegalPage";
+import { assistBusiness } from "@/lib/assistBusiness";
+
+export default function Contact() {
+  return <LegalPage
+    nb={{
+      title: "Kontakt Vedøy Assist",
+      body: <>
+        <p>Vi hjelper med PC, mobil, TV, Wi-Fi og digital sikkerhet. Vedøy Assist drives av {assistBusiness.name} i Haugesund. {assistBusiness.contactName} er innehaver og daglig leder.</p>
+        <BusinessIdentity locale="nb" />
+        <p><Link className="course-primary" href="/booking">Få hjelp av en person</Link></p>
+        <h2>Før du tar kontakt</h2>
+        <p>Beskriv enheten du bruker, hva du prøvde å gjøre og eventuell feilmelding. Hold passord, BankID-koder og betalingsinformasjon for deg selv.</p>
+      </>,
+    }}
+    en={{
+      title: "Contact Vedøy Assist",
+      body: <>
+        <p>We help with computers, phones, TV, Wi-Fi and online safety. {assistBusiness.name} in Haugesund operates Vedøy Assist. {assistBusiness.contactName} is the owner and managing director.</p>
+        <BusinessIdentity locale="en" />
+        <p><Link className="course-primary" href="/booking">Get help from a person</Link></p>
+        <h2>Before you contact us</h2>
+        <p>Tell us what device you use, what you tried and any error message you saw. Keep passwords, BankID codes and payment information private.</p>
+      </>,
+    }}
+  />;
+}

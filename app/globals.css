@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("/fonts/dm-sans-latin.woff2") format("woff2")}
+@font-face{font-family:Manrope;font-style:normal;font-weight:400 800;font-display:swap;src:url("/fonts/manrope-latin.woff2") format("woff2")}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -439,3 +440,13 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
   .assist-hero .inputrow .square,.assist-hero .inputrow .send{width:44px;flex:0 0 44px;padding:0;justify-content:center}
   .assist-hero .send span{display:none}
 }
+
+.business-identity{font-style:normal;line-height:1.8;padding:14px 16px;border-left:3px solid var(--primary);background:var(--soft)}
+.business-identity a,.legal a:not(.course-primary),.booking-price a,.booking-data-notice a,.chat-data-notice a{color:var(--primary-dark);text-decoration:underline;text-underline-offset:2px}
+.booking-price{margin-top:20px;padding:16px 18px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.booking-price h2{margin:0 0 5px;font-size:1rem;font-weight:800}
+.booking-price p,.booking-data-notice{margin:0 0 7px;color:var(--muted);font-size:.87rem;line-height:1.55}
+.booking-price a,.booking-data-notice a{font-size:.87rem;font-weight:800}
+.booking-data-notice{margin-bottom:13px}
+.chat-data-notice{display:block;margin-top:4px}
+.chat-data-notice a{white-space:nowrap}

@@ -51,8 +51,8 @@ export async function createHumanBooking(reference: string, input: BookingInput)
       address, meeting_place, problem, locale, staff_member_id, consent_at
     ) values (
       ${reference}, ${input.service}, ${input.name}, ${input.email}, ${input.phone},
-      ${input.preferredDate}, ${input.timeWindow}, ${input.address || null},
-      ${input.meetingPlace || null}, ${input.problem}, ${input.locale}, ${input.staffMemberId || null}, now()
+      ${input.preferredDate}, ${input.timeWindow}, ${input.service === "home" ? input.address : null},
+      ${input.service === "public" ? input.meetingPlace ?? null : null}, ${input.problem}, ${input.locale}, ${input.staffMemberId || null}, now()
     )
     returning *
   `;

@@ -29,7 +29,7 @@ function escapeHtml(value: string) {
   })[character] || character);
 }
 
-async function notifyHuman(reference: string, input: z.infer<typeof bookingSchema>) {
+async function notifyHuman(reference: string, input: z.infer<typeof bookingSchema>, saved: boolean) {
   if (!process.env.RESEND_API_KEY || !process.env.BOOKING_NOTIFY_EMAIL || !process.env.BOOKING_FROM_EMAIL) return false;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -37,8 +37,10 @@ async function notifyHuman(reference: string, input: z.infer<typeof bookingSchem
     body: JSON.stringify({
       from: process.env.BOOKING_FROM_EMAIL,
       to: [process.env.BOOKING_NOTIFY_EMAIL],
-      subject: `Ny bestilling ${reference}: ${input.name}`,
-      html: `<h1>Ny bestilling ${escapeHtml(reference)}</h1><p><b>Hjelpetype:</b> ${escapeHtml(input.service)}</p><p><b>Ønsket dato:</b> ${escapeHtml(input.preferredDate)} (${escapeHtml(input.timeWindow)})</p><p><b>Kunde:</b> ${escapeHtml(input.name)} – ${escapeHtml(input.phone)} – ${escapeHtml(input.email)}</p><p><b>Problem:</b><br>${escapeHtml(input.problem).replaceAll("\n", "<br>")}</p>`,
+      subject: `Ny forespørsel ${reference}`,
+      html: saved
+        ? `<h1>Ny forespørsel ${escapeHtml(reference)}</h1><p>Åpne bestillingsoversikten i Vedøy Assist for å lese forespørselen.</p>`
+        : `<h1>Ny forespørsel ${escapeHtml(reference)}</h1><p><b>Hjelpetype:</b> ${escapeHtml(input.service)}</p><p><b>Ønsket dato:</b> ${escapeHtml(input.preferredDate)} (${escapeHtml(input.timeWindow)})</p><p><b>Kunde:</b> ${escapeHtml(input.name)} – ${escapeHtml(input.phone)} – ${escapeHtml(input.email)}</p><p><b>Problem:</b><br>${escapeHtml(input.problem).replaceAll("\n", "<br>")}</p>`,
     }),
   });
   if (!response.ok) throw new Error(`Resend returned ${response.status}`);
@@ -71,8 +73,8 @@ async function sendTimeProposal(booking: Awaited<ReturnType<typeof updateHumanBo
   const subject = norwegian ? `Forslag til tidspunkt fra Vedøy · ${booking.reference}` : `Suggested appointment from Vedøy · ${booking.reference}`;
   const intro = norwegian ? `Hei ${escapeHtml(booking.name)}!` : `Hi ${escapeHtml(booking.name)}!`;
   const copy = norwegian
-    ? `Vi foreslår <b>${escapeHtml(when)}</b> for teknologihjelpen din. Svar på denne e-posten for å bekrefte, eller fortell oss hvilket tidspunkt som passer bedre.`
-    : `We suggest <b>${escapeHtml(when)}</b> for your technology help. Reply to this email to confirm, or tell us what time works better.`;
+    ? `Vi foreslår <b>${escapeHtml(when)}</b> for teknologihjelpen din. Svar gjerne om tidspunktet passer. Du får omfang, totalpris og vilkår skriftlig før du eventuelt takker ja til en avtale.`
+    : `We suggest <b>${escapeHtml(when)}</b> for your technology help. Please reply to let us know if the time suits you. We will send the scope, total price and terms in writing before you decide whether to accept an offer.`;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -110,7 +112,7 @@ export async function POST(request: Request) {
     }
     let notified = false;
     try {
-      notified = await notifyHuman(reference, input);
+      notified = await notifyHuman(reference, input, saved);
     } catch (error) {
       console.error("Booking notification failed", error);
     }
@@ -122,7 +124,7 @@ export async function POST(request: Request) {
     if (error instanceof z.ZodError) {
       return Response.json({ error: "Kontroller kontaktinformasjon, dato og problembeskrivelse." }, { status: 400 });
     }
-    console.error("Booking creation failed", error);
+    console.error("Booking creation failed");
     return Response.json({ error: "Vi kunne ikke lagre bestillingen akkurat nå. Prøv igjen senere." }, { status: 500 });
   }
 }
