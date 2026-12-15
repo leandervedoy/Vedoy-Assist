@@ -23,9 +23,11 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 .brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:800}
 .brand img{width:96px;height:34px;object-fit:contain}
 .brand span{color:var(--primary)}
-.links{display:flex;gap:26px;margin-left:auto}
+.links{display:flex;align-items:center;gap:clamp(10px,1.2vw,17px);margin-left:auto;white-space:nowrap}
 .links a,.footer a{color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:600;transition:color .2s ease}
 .links a:hover,.footer a:hover{color:var(--primary-dark)}
+.links a{font-size:.78rem}
+.brand,.tools{flex:none}
 .mobile-main-nav,.menu-toggle{display:none}
 .tools{display:flex;gap:8px}
 .icon-button,.pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 12px;cursor:pointer}
@@ -450,3 +452,13 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 .booking-data-notice{margin-bottom:13px}
 .chat-data-notice{display:block;margin-top:4px}
 .chat-data-notice a{white-space:nowrap}
+
+@media(max-width:1180px){
+  .links{display:none}
+  .tools{margin-left:auto}
+  .menu-toggle{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+  .mobile-main-nav{display:none;position:absolute;top:100%;left:max(10px,calc((100vw - 1180px)/2));right:max(10px,calc((100vw - 1180px)/2));z-index:31;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;border:1px solid var(--line);border-radius:17px;background:var(--card);box-shadow:var(--shadow)}
+  .mobile-main-nav.open{display:grid}
+  .mobile-main-nav a{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px;border-radius:11px;background:var(--soft);color:var(--primary-dark);text-align:center;text-decoration:none;font-size:.78rem;font-weight:800}
+  .mobile-main-nav a:last-child{grid-column:1/-1;background:var(--primary-dark);color:#fff}
+}

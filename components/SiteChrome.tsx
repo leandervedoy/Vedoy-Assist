@@ -15,13 +15,13 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const text = locale === "nb" ? {
-    skip: "Hopp til innhold", guides: "Korte guider", credits: "Spørsmål", menuOpen: "Åpne meny", menuClose: "Lukk meny",
+    skip: "Hopp til innhold", home: "Hjem", help: "Få hjelp", book: "Bestill IT-hjelp", guides: "Enkle guider", credits: "Spørsmål", menuOpen: "Åpne meny", menuClose: "Lukk meny",
     courses: "Kurs", blog: "Blogg", large: "Stor tekst",
     theme: dark ? "Bytt til lys visning" : "Bytt til mørk visning",
     language: "Bytt til engelsk", tagline: "Teknologihjelp, forklart enkelt.",
     privacy: "Personvern", terms: "Vilkår", contact: "Kontakt", admin: "Admin", status: "Status", login: "Logg inn", account: "Logget inn",
   } : {
-    skip: "Skip to content", guides: "Quick guides", credits: "Questions", menuOpen: "Open menu", menuClose: "Close menu",
+    skip: "Skip to content", home: "Home", help: "Get help", book: "Book IT help", guides: "Quick guides", credits: "Questions", menuOpen: "Open menu", menuClose: "Close menu",
     courses: "Courses", blog: "Blog", large: "Large text",
     theme: dark ? "Switch to light mode" : "Switch to dark mode",
     language: "Switch to Norwegian", tagline: "Technology help, explained simply.",
@@ -67,6 +67,16 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     window.dispatchEvent(new CustomEvent("vedoy-language-change", { detail: next }));
   }
 
+  const mainLinks = [
+    { href: "/", label: text.home },
+    { href: "/#chat", label: text.help },
+    { href: "/#tema", label: text.guides },
+    { href: "/courses", label: text.courses },
+    { href: "/blog", label: text.blog },
+    { href: "/credits", label: text.credits },
+    { href: "/booking", label: text.book },
+  ];
+
   return (
     <div className="shell">
       <AuthRedirectFallback />
@@ -79,7 +89,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <span>Assist</span>
           </Link>
           <nav className="links" aria-label={locale === "nb" ? "Hovedmeny" : "Main menu"}>
-            <Link href="/contact">{text.contact}</Link>
+            {mainLinks.map(({ href, label }) => href.startsWith("/#")
+              ? <a href={href} key={href}>{label}</a>
+              : <Link href={href} key={href}>{label}</Link>)}
             <Link className={signedIn ? "signed-in-link" : ""} href={signedIn ? "/account" : "/login"}>{signedIn && <span className="signed-in-dot" />}{signedIn ? text.account : text.login}</Link>
           </nav>
           <div className="tools">
@@ -94,7 +106,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <nav id="mobile-main-nav" className={`mobile-main-nav ${menuOpen ? "open" : ""}`} aria-label={locale === "nb" ? "Hurtigmeny" : "Quick menu"}>
-          <Link href="/contact" onClick={() => setMenuOpen(false)}>{text.contact}</Link>
+          {mainLinks.map(({ href, label }) => href.startsWith("/#")
+            ? <a href={href} key={href} onClick={() => setMenuOpen(false)}>{label}</a>
+            : <Link href={href} key={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
           <Link className={signedIn ? "signed-in-link" : ""} href={signedIn ? "/account" : "/login"} onClick={() => setMenuOpen(false)}>{signedIn ? <UserRound size={16} /> : <LogIn size={16} />}{signedIn ? text.account : text.login}</Link>
         </nav>
       </header>
