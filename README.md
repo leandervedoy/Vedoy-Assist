@@ -1,5 +1,9 @@
 # Vedøy Assist
 
+## Gigahost
+
+Oppsettet for en eksisterende Gigahost-server ligger i [deploy/gigahost/README.md](deploy/gigahost/README.md). `Dockerfile` og `compose.gigahost.yaml` bygger og kjører Next.js som en selvstendig server. Flytt DNS først når appen og HTTPS er testet på serveren.
+
 En komplett fullstack-start for trygg teknologihjelp på norsk og engelsk. Appen bruker Next.js, TypeScript, Tailwind CSS og OpenAI Responses API.
 
 ## Det viktigste først

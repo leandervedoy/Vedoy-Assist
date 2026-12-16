@@ -5,6 +5,7 @@ Dette er en arbeidsliste for Vedøy Assist, ikke en bekreftelse på at leverand�
 | Leverandør | Bruk i koden | Publisert avtale | Må bekreftes i kontoen før persondata behandles |
 | --- | --- | --- | --- |
 | Vercel | Hosting og serverruter | [DPA](https://vercel.com/legal/dpa) | Abonnement og om DPA gjelder kontoen; valgt region, logger og underleverandører. Publisert DPA angir Pro/Enterprise. |
+| Gigahost | Planlagt hosting på eksisterende server i Sandefjord | [DPA-veiledning](https://docs.gigahost.no/account/dpa) | Flux-kontoen til Vedøy viser digitalt signert avtale fra 8. oktober 2026. Kontroller serverbackup, tilgang og loggoppbevaring før trafikken flyttes. |
 | Supabase | Innlogging og hoveddatabase | [DPA](https://supabase.com/legal/customer-resources/data-processing-addendum) | Prosjekt, region og hvilke data som faktisk lagres; at vilkårene er akseptert. |
 | OpenAI | Vedi-svar og eventuelle skjermbilder | [DPA](https://openai.com/policies/data-processing-addendum/) | Kontoens avtale, datakontroller og underleverandører. `store: false` er satt i koden, men fjerner ikke nødvendigvis misbrukslogger. |
 | Resend | Bestillingsvarsler når konfigurert | [DPA](https://resend.com/legal/dpa) | Om tjenesten er aktiv, avtalestatus, e-postoppbevaring og underleverandører. |
