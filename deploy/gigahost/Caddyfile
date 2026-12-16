@@ -1,0 +1,4 @@
+vedoyassist.no, www.vedoyassist.no {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3130
+}
