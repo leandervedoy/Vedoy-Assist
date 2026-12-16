@@ -21,7 +21,13 @@ export async function POST(request: Request) {
   }
   const visitorId = request.headers.get("x-vedi-visitor-id");
   if (!visitorId || !/^[0-9a-f-]{36}$/i.test(visitorId)) return Response.json({ error: "Ugyldig brukerøkt." }, { status: 400 });
-  const claim = await claimVediAnswer(visitorId);
+  let claim;
+  try {
+    claim = await claimVediAnswer(visitorId);
+  } catch (error) {
+    console.error("Vedi usage database unavailable", error);
+    return Response.json({ error: parsed.locale === "nb" ? "Vedi er midlertidig utilgjengelig. Prøv igjen senere, eller få hjelp av en person." : "Vedi is temporarily unavailable. Try again later, or get help from a person." }, { status: 503 });
+  }
   if (!claim) {
     return Response.json({ error: parsed.locale === "nb" ? "Du har brukt dagens 10 gratis spørsmål. [Se priser eller sjekk om du har fått et påfyllingstilbud](/credits)." : "You have used today’s 10 free questions. [See prices or check for a refill offer](/credits)." }, { status: 402 });
   }

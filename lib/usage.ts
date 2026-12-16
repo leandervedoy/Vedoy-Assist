@@ -76,7 +76,7 @@ export async function grantDemoCredits(visitorId: string, credits: number) {
   demoCredits.set(visitorId, (demoCredits.get(visitorId) || 0) + credits);
   return demoCredits.get(visitorId) || 0;
 }
-export async function claimVediAnswer(visitorId: string) {
+export async function claimVediAnswer(visitorId: string): Promise<"free" | "paid" | false> {
   const today = new Date().toISOString().slice(0, 10);
   if (!databaseConfigured()) {
     const current = fallback.get(visitorId);

@@ -21,6 +21,7 @@ const assistantCopy = {
     worked: "Det virket", failed: "Virket ikke", reset: "Start ny samtale", read: "Les svaret høyt",
     attach: "Legg ved skjermbilde", dictate: "Dikter melding", remove: "Fjern bilde",
     safe: "Del aldri passord, BankID-koder eller kortinformasjon.",
+    unavailable: "Vedi er midlertidig utilgjengelig. Prøv igjen senere, eller få hjelp av en person.",
   },
   en: {
     title: "What do you need help with?", ask: "Ask Vedi for free", human: "Get help from a person",
@@ -30,6 +31,7 @@ const assistantCopy = {
     worked: "It worked", failed: "Did not work", reset: "Start a new conversation", read: "Read the answer aloud",
     attach: "Attach screenshot", dictate: "Dictate message", remove: "Remove image",
     safe: "Never share passwords, BankID codes or card information.",
+    unavailable: "Vedi is temporarily unavailable. Try again later, or get help from a person.",
   },
 };
 
@@ -225,6 +227,7 @@ export function AssistApp() {
     setMessages([...outgoing, { id: answerId, role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
+    let requestError: string | null = null;
     try {
       const visitorKey = "vedi-visitor-id";
       const visitorId = localStorage.getItem(visitorKey) || crypto.randomUUID();
@@ -235,8 +238,9 @@ export function AssistApp() {
         body: JSON.stringify({ locale, messages: outgoing.map(({ role, content }) => ({ role, content })), image: image || undefined }),
       });
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error);
+        const error = await response.json().catch(() => null);
+        requestError = typeof error?.error === "string" && error.error.trim() ? error.error : t.unavailable;
+        throw new Error("Chat request failed");
       }
       const reader = response.body?.getReader();
       if (!reader) throw new Error("No stream");
@@ -250,8 +254,8 @@ export function AssistApp() {
       }
       setImage(null);
       window.dispatchEvent(new Event("vedi-usage-change"));
-    } catch (error) {
-      setMessages([...outgoing, { id: answerId, role: "assistant", content: error instanceof Error ? error.message : "Noe gikk galt." }]);
+    } catch {
+      setMessages([...outgoing, { id: answerId, role: "assistant", content: requestError || t.unavailable }]);
     } finally {
       setBusy(false);
       if (dialogRef.current?.open) inputRef.current?.focus();

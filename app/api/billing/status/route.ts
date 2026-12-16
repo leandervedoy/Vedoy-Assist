@@ -10,6 +10,6 @@ export async function GET(request: Request) {
     return Response.json({ ...(await getVediUsage(result.data.visitorId)), paymentsLive: billingConfigured() });
   } catch (error) {
     console.error("Question balance unavailable", error);
-    return Response.json({ error: "Spørsmålsstatusen er midlertidig utilgjengelig. Kontroller at sql/002_vedi_billing.sql er kjørt i Supabase." }, { status: 503 });
+    return Response.json({ error: "Spørsmålsstatusen er midlertidig utilgjengelig." }, { status: 503 });
   }
 }
